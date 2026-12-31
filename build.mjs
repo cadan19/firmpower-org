@@ -813,7 +813,7 @@ python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key
         rows.forEach(function(tr, idx){
           var match = (!mv || tr.dataset.market === mv) && (!rv || tr.dataset.reality === rv) && (!qv || tr.textContent.toLowerCase().includes(qv));
           var show = match && (filtering || expanded || idx < INITIAL);
-          tr.style.display = show ? '' : 'none';
+          tr.style.display = show ? 'table-row' : 'none';
           if (show) shown++;
         });
         if (cnt) cnt.textContent = String(shown);
