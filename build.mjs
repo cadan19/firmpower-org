@@ -181,7 +181,7 @@ function sharedCss() {
   return `
 :root{--navy:#0B132B;--navy-light:#162244;--accent:${cfg.accent};--accent-dark:${cfg.accentDark};--bg:${cfg.bg};--card:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E2E8F0;}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.58}
+body{margin:0;overflow-x:hidden;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.58}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -233,7 +233,18 @@ tr.extra-row{display:none}
 pre{background:#0F172A;color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.5}
 .legal-box{background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:18px 20px;font-size:12.5px;color:#475569;line-height:1.6}
 .legal-box h2{font-size:14px;color:var(--navy);margin:0 0 8px}
-#fp-map{height:380px;width:100%;border-radius:10px;border:1px solid var(--border);background:#E2E8F0}
+#fp-map,#fp-map.leaflet-container,.leaflet-container{background:#090e17}
+#fp-map{height:400px;width:100%;border-radius:10px;border:1px solid #1e293b;background:#090e17;box-shadow:0 4px 18px rgba(9,14,23,.18)}
+.leaflet-control-zoom{border:1px solid #1e293b !important;box-shadow:0 2px 8px rgba(0,0,0,.45) !important;border-radius:8px;overflow:hidden}
+.leaflet-control-zoom a{background:#0d1520 !important;color:#e2e8f0 !important;border-bottom:1px solid #1e293b !important}
+.leaflet-control-zoom a:hover{background:#162235 !important;color:#fff !important}
+.leaflet-control-zoom a:last-child{border-bottom:none !important}
+.leaflet-control-attribution{background:rgba(13,21,32,.88) !important;color:#94a3b8 !important;border-top:1px solid #1e293b;border-left:1px solid #1e293b;font-size:11px;padding:2px 6px !important}
+.leaflet-control-attribution a{color:#cbd5e1 !important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1520 !important;color:#e2e8f0 !important;border:1px solid #1e293b;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.leaflet-popup-content a{color:#38bdf8;font-weight:600}
+.fp-osm-dark{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
+@media (max-width:640px){.wrap{padding:0 14px}#fp-map{height:300px}.card{padding:16px}}
 .footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font-size:13px;background:#fff}
 .footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .hp{position:absolute;left:-9999px;opacity:0}
@@ -246,7 +257,7 @@ function legalDisclaimerHtml() {
       <h2>Legal Notice, Methodological Scope &amp; GDPR Zero-Tracking Declaration</h2>
       <p style="margin:0 0 8px;"><strong>Informational &amp; Digest-Only Boundary:</strong> Firm Power Suite (<code>firmpower.org</code>, <code>aipowerindex.energy</code>, <code>bess.report</code>) publishes factual, timestamped attestations derived from official public grid-interconnection registers and public corporate/regulatory filings. Content does <em>not</em> constitute investment, financial, legal, engineering, or regulatory compliance advice.</p>
       <p style="margin:0 0 8px;"><strong>M&amp;A Data Scope &amp; Private Vault:</strong> Public <code>/api/v1/evidence.json</code> endpoints expose the <em>most recent attestation + RFC 3161 DER proof</em> only (<code>public_scope: latest_attestation_only</code>). Full multi-year append-only hash-chain time series and raw NDA-only Private Vault archives are strictly confidential and reserved for institutional/M&amp;A licensing.</p>
-      <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> This website sets <strong>no cookies</strong>, loads <strong>no third-party advertising or analytics trackers</strong>, and performs zero cross-site profiling. Feedback submissions are processed solely to respond to the inquiry (editorial &amp; licensing: <a href="mailto:info@firmpower.org">info@firmpower.org</a> &middot; <a href="mailto:desk@aipowerindex.energy">desk@aipowerindex.energy</a>).</p>
+      <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> Interactive asset maps on outlet pages load static <strong>Esri World Dark Gray</strong> basemap tiles (<code>server.arcgisonline.com</code>) with an automatic <strong>OpenStreetMap</strong> (<code>tile.openstreetmap.org</code>) fallback purely for static geographic display. This website sets <strong>no cookies</strong>, loads <strong>no third-party advertising or analytics trackers</strong>, and performs zero cross-site profiling. Feedback submissions are processed solely to respond to the inquiry (editorial &amp; licensing: <a href="mailto:info@firmpower.org">info@firmpower.org</a> &middot; <a href="mailto:desk@aipowerindex.energy">desk@aipowerindex.energy</a>).</p>
     </div>`;
 }
 
@@ -548,9 +559,11 @@ function renderOutletHomePage(latest) {
       name: a.asset_name,
       iso: a.market_iso || "Global",
       mw: fmtMw(a.capacity_mw),
+      mwh: a.capacity_mwh ? `${a.capacity_mwh} MWh` : "",
       reality: a.contract_reality || "Verified",
       slip: a.cod_slippage_flag || "ON_TRACK",
       cod: a.expected_cod_window || "TBD",
+      tsa: Boolean(a.tsa_verified),
       href: assetPathFor(a),
     };
   });
@@ -591,7 +604,7 @@ function renderOutletHomePage(latest) {
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <h2 style="margin:0;font-size:19px;">Global Verified Footprint (${assets.length} Assets)</h2>
-        <div style="font-size:12.5px;color:var(--muted);"><span style="color:#0F766E;">&#9679;</span> Binding / Under Construction &nbsp; <span style="color:#0284C7;">&#9679;</span> Permitted / PPA &nbsp; <span style="color:#64748B;">&#9679;</span> Queue / Announced &nbsp; <span style="color:#DC2626;">&#9679;</span> Delayed / Cancelled</div>
+        <div style="font-size:12.5px;color:#334155;font-weight:500;"><span style="color:#10B981;">&#9679;</span> Binding / Under Construction &nbsp; <span style="color:#38BDF8;">&#9679;</span> Permitted / PPA &nbsp; <span style="color:#94A3B8;">&#9679;</span> Queue / Announced &nbsp; <span style="color:#EF4444;">&#9679;</span> Delayed / Cancelled</div>
       </div>
       <div id="fp-map" role="region" aria-label="Interactive global asset map"></div>
     </div>
@@ -636,13 +649,16 @@ python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key
     ${legalDisclaimerHtml()}
   </main>
   <script>
-    window.__FP_POINTS__ = ${JSON.stringify(mapPoints)};
+    window.__FP_POINTS__ = ${JSON.stringify(mapPoints).replaceAll("</", "<\\/")};
     (function(){
       var INITIAL = ${INITIAL_ROWS};
       var expanded = false;
       var q = document.getElementById('q'), m = document.getElementById('m'), r = document.getElementById('r');
       var btn = document.getElementById('toggleAllBtn'), cnt = document.getElementById('shownCount');
       var rows = Array.from(document.querySelectorAll('#ledgerTable tbody tr'));
+      function esc(s){
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
       function apply(){
         var qv = (q.value || '').toLowerCase(), mv = m.value, rv = r.value;
         var filtering = Boolean(qv || mv || rv);
@@ -665,20 +681,48 @@ python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key
 
       if (window.L && document.getElementById('fp-map')) {
         var map = L.map('fp-map', { scrollWheelZoom: false }).setView([32, -18], 2);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          maxZoom: 12
+        var primaryTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16,
+          attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> &mdash; Esri, DeLorme, NAVTEQ'
         }).addTo(map);
+        var refLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16,
+          opacity: 0.72,
+          zIndex: 2
+        }).addTo(map);
+        var tileErrors = 0;
+        var fallbackApplied = false;
+        primaryTiles.on('tileerror', function(){
+          tileErrors++;
+          if (!fallbackApplied && tileErrors >= 2) {
+            fallbackApplied = true;
+            map.removeLayer(primaryTiles);
+            map.removeLayer(refLabels);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              className: 'fp-osm-dark',
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+            }).addTo(map);
+          }
+        });
         (window.__FP_POINTS__ || []).forEach(function(p){
-          var c = '#64748B';
+          var fill = '#94A3B8', stroke = '#F1F5F9';
           var rl = String(p.reality || '').toUpperCase();
           var sl = String(p.slip || '').toUpperCase();
-          if (sl.includes('CANCEL') || sl.includes('12M') || sl.includes('DELAY')) c = '#DC2626';
-          else if (rl.includes('CONSTRUCTION') || rl.includes('BINDING') || rl.includes('TEC_EXECUTED') || rl.includes('IA_SIGNED')) c = '#0F766E';
-          else if (rl.includes('PERMITTED') || rl.includes('PPA')) c = '#0284C7';
-          L.circleMarker([p.lat, p.lng], { radius: 6, color: '#fff', weight: 1.5, fillColor: c, fillOpacity: 0.9 })
+          if (sl.includes('CANCEL') || sl.includes('12M') || sl.includes('DELAY')) { fill = '#EF4444'; stroke = '#FEE2E2'; }
+          else if (rl.includes('CONSTRUCTION') || rl.includes('BINDING') || rl.includes('TEC_EXECUTED') || rl.includes('IA_SIGNED')) { fill = '#10B981'; stroke = '#D1FAE5'; }
+          else if (rl.includes('PERMITTED') || rl.includes('PPA')) { fill = '#38BDF8'; stroke = '#E0F2FE'; }
+          var cap = esc(p.mw) + (p.mwh ? ' / ' + esc(p.mwh) : '');
+          L.circleMarker([p.lat, p.lng], { radius: 6, color: stroke, weight: 1.5, fillColor: fill, fillOpacity: 0.92 })
             .addTo(map)
-            .bindPopup('<strong>' + p.name + '</strong><br/>' + p.iso + ' &middot; ' + p.mw + '<br/>Reality: ' + p.reality + ' &middot; COD: ' + p.cod + '<br/><a href="' + p.href + '">Open Evidence Dossier &rarr;</a>');
+            .bindPopup(
+              '<strong>' + esc(p.name) + '</strong><br/>' +
+              esc(p.iso) + ' &middot; ' + cap + '<br/>' +
+              'Reality: ' + esc(p.reality) + '<br/>' +
+              'COD: ' + esc(p.cod) + ' (' + esc(p.slip) + ')<br/>' +
+              'Attestation: ' + (p.tsa ? 'RFC 3161 verified' : 'Pending') + '<br/>' +
+              '<a href="' + esc(p.href) + '">Open Evidence Dossier &rarr;</a>'
+            );
         });
       }
     })();
@@ -815,6 +859,17 @@ async function main() {
   fs.writeFileSync(path.join(DIST_DIR, "feed.xml"), buildRss(latest), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), buildSitemap(sitemapUrls), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${cfg.domain}/sitemap.xml\n`, "utf8");
+  fs.writeFileSync(
+    path.join(DIST_DIR, "_headers"),
+    [
+      "/*",
+      "  X-Content-Type-Options: nosniff",
+      "  Referrer-Policy: strict-origin-when-cross-origin",
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://server.arcgisonline.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://firmpower.org https://aipowerindex.energy https://bess.report; connect-src 'self' https://firmpower.org https://aipowerindex.energy https://bess.report; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "",
+    ].join("\n"),
+    "utf8"
+  );
   console.log(`Built ${cfg.brand} (${SITE_MODE}): ${sitemapUrls.length} sitemap URLs -> ${DIST_DIR}`);
 }
 
