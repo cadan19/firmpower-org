@@ -20,7 +20,7 @@ const SITE_CFG = {
       { label: "AI Power Index", href: "https://aipowerindex.energy/" },
       { label: "BESS Report", href: "https://bess.report/" },
       { label: "Audit Brief", href: "#audit-brief" },
-      { label: "Feedback", href: "#feedback" },
+      { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
     ],
   },
@@ -38,6 +38,7 @@ const SITE_CFG = {
       { label: "Map & Ledger", href: "#ledger" },
       { label: "FirmPower Hub", href: "https://firmpower.org/" },
       { label: "BESS Report", href: "https://bess.report/" },
+      { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "RSS Feed", href: "/feed.xml" },
       { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
     ],
@@ -56,6 +57,7 @@ const SITE_CFG = {
       { label: "Map & Ledger", href: "#ledger" },
       { label: "FirmPower Hub", href: "https://firmpower.org/" },
       { label: "AI Power Index", href: "https://aipowerindex.energy/" },
+      { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "RSS Feed", href: "/feed.xml" },
       { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
     ],
@@ -144,6 +146,28 @@ function realityTone(val) {
   return "neutral";
 }
 
+function isCrossDomainHref(href) {
+  if (!/^https?:\/\//i.test(String(href || ""))) return false;
+  try {
+    return new URL(href).origin !== new URL(cfg.domain).origin;
+  } catch {
+    return false;
+  }
+}
+
+function extAttrs(href) {
+  return isCrossDomainHref(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+}
+
+function extIcon(href) {
+  return isCrossDomainHref(href) ? '<span class="ext-icon" aria-hidden="true">&#8599;</span>' : "";
+}
+
+function renderAnchor(href, labelHtml, extra = "") {
+  const clsAttr = extra ? ` ${extra}` : "";
+  return `<a href="${escHtml(href)}"${extAttrs(href)}${clsAttr}>${labelHtml}${extIcon(href)}</a>`;
+}
+
 const MARKET_CENTROIDS = [
   ["uk-neso", [53.5, -1.8]], ["neso", [53.5, -1.8]], ["united kingdom", [53.5, -1.8]],
   ["ercot", [31.2, -99.2]], ["texas", [31.2, -99.2]],
@@ -229,7 +253,12 @@ tr.extra-row{display:none}
 .faq-item h3{margin:0 0 6px;font-size:15.5px;color:var(--navy)}
 .faq-item p{margin:0;color:#334155;font-size:14px}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
-.form-grid input,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px}
+.form-grid input,textarea,.inquiry-select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.field-label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#334155;margin:0 0 6px}
+.business-notice{background:#f0fdfa;border:1px solid #99f6e4;border-left:4px solid #0f766e;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#115e59;margin-bottom:12px;line-height:1.5}
+.desk-callout{display:inline-flex;align-items:center;gap:6px;background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:13px;color:#334155;margin-bottom:14px;flex-wrap:wrap}
+.desk-callout a{font-weight:700}
+.ext-icon{display:inline-block;margin-left:3px;font-size:.88em;opacity:.82}
 pre{background:#0F172A;color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.5}
 .legal-box{background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:18px 20px;font-size:12.5px;color:#475569;line-height:1.6}
 .legal-box h2{font-size:14px;color:var(--navy);margin:0 0 8px}
@@ -251,19 +280,151 @@ pre{background:#0F172A;color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:a
 `;
 }
 
+function inquirySectionHtml() {
+  const siteLabel = SITE_MODE === "bess" ? "BESS.REPORT (BESS)" : (SITE_MODE === "aipi" ? "AI Power Index (AIPI)" : "Firm Power Hub");
+  const siteCodeVal = SITE_MODE === "hub" ? "hub" : cfg.siteCode;
+  return `
+    <section class="card" id="inquiry" aria-label="Client, auditor, M&amp;A and grid-queue source inquiry form">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Client, Auditor &amp; M&amp;A Desk &middot; ${escHtml(siteLabel)}</div>
+      <h2 style="margin:0 0 8px;font-size:20px;">Inquiries, Data Room Access &amp; Source Suggestions</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">Select an inquiry type below so institutional, NDA Data Room, and audit requests are routed cleanly apart from anonymous grid-queue source suggestions.</p>
+      <div class="desk-callout">
+        <span>Direct client, auditor &amp; M&amp;A desk:</span>
+        <a href="mailto:info@firmpower.org">info@firmpower.org</a>
+      </div>
+      <form id="fpFeedback" data-site-code="${escHtml(siteCodeVal)}">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"/>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="inquiryType">Inquiry Type / Subject</label>
+          <select id="inquiryType" name="inquiry_type" class="inquiry-select" required>
+            <option value="institutional_data_access">1. Institutional / Enterprise Data Access (API &amp; Time-Series)</option>
+            <option value="ma_data_room_nda">2. M&amp;A Data Room &amp; NDA Vault Inspection</option>
+            <option value="auditor_verification">3. Auditor / Verification Inquiry</option>
+            <option value="suggest_grid_source">4. Suggest Official Grid-Queue / Asset Source (AIPI / BESS)</option>
+            <option value="technical_correction">5. Report Broken Link / Technical Correction</option>
+          </select>
+        </div>
+
+        <div id="businessFields">
+          <div class="business-notice">
+            <strong>Zero-Tracking Privacy Notice:</strong> Business email and organization are used <em>solely</em> to process your NDA, verification, or Data Room access request, in full compliance with our zero-tracking GDPR / AVG policy.
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="bizEmail">Business Email Address *</label>
+              <input id="bizEmail" type="email" name="email" placeholder="name@organization.com" required/>
+            </div>
+            <div>
+              <label class="field-label" for="bizOrg">Organization *</label>
+              <input id="bizOrg" type="text" name="organization" placeholder="Company, lender, or auditor" required/>
+            </div>
+            <div>
+              <label class="field-label" for="bizName">Name (optional)</label>
+              <input id="bizName" type="text" name="name" placeholder="Full name or role"/>
+            </div>
+          </div>
+        </div>
+
+        <div id="publicFields" style="display:none;">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="pubUrl">Official Filing / Source URL (optional)</label>
+              <input id="pubUrl" type="url" name="ref_url" placeholder="https://..."/>
+            </div>
+            <div>
+              <label class="field-label" for="pubEmail">Reply Email (optional &mdash; stays anonymous if blank)</label>
+              <input id="pubEmail" type="email" name="optional_email" placeholder="Optional reply email"/>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:4px;">
+          <label class="field-label" for="inqMsg">Details / Message *</label>
+          <textarea id="inqMsg" name="message" rows="4" required placeholder="Describe your data access scope, NDA/Data Room inquiry, audit reference, or official &ge; 100 MW filing URL..."></textarea>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" class="btn">Submit Securely</button>
+          <span id="fbStatus" style="font-size:13.5px;color:var(--muted);" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>`;
+}
+
+function inquiryScriptHtml() {
+  return `
+  <script>
+    (function(){
+      var form = document.getElementById('fpFeedback');
+      var sel = document.getElementById('inquiryType');
+      var bizBox = document.getElementById('businessFields');
+      var pubBox = document.getElementById('publicFields');
+      var bizEmail = document.getElementById('bizEmail');
+      var bizOrg = document.getElementById('bizOrg');
+      var st = document.getElementById('fbStatus');
+      if (!form || !sel) return;
+      var BIZ_TYPES = { institutional_data_access: true, ma_data_room_nda: true, auditor_verification: true };
+      function syncFields(){
+        var isBiz = Boolean(BIZ_TYPES[sel.value]);
+        if (bizBox) bizBox.style.display = isBiz ? '' : 'none';
+        if (pubBox) pubBox.style.display = isBiz ? 'none' : '';
+        if (bizEmail) bizEmail.required = isBiz;
+        if (bizOrg) bizOrg.required = isBiz;
+      }
+      sel.addEventListener('change', syncFields);
+      syncFields();
+
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        if (st) { st.style.color = '#64748B'; st.textContent = 'Sending securely...'; }
+        var fd = new FormData(form);
+        var typeVal = String(fd.get('inquiry_type') || 'institutional_data_access');
+        var isBiz = Boolean(BIZ_TYPES[typeVal]);
+        var payload = {
+          inquiry_type: typeVal,
+          site_code: form.getAttribute('data-site-code') || 'hub',
+          email: String(isBiz ? (fd.get('email') || '') : (fd.get('optional_email') || '')).trim(),
+          organization: String(isBiz ? (fd.get('organization') || '') : '').trim(),
+          name: String(isBiz ? (fd.get('name') || '') : '').trim(),
+          url: String(!isBiz ? (fd.get('ref_url') || '') : '').trim() || window.location.href,
+          message: String(fd.get('message') || '').trim(),
+          website: String(fd.get('website') || '')
+        };
+        try {
+          var res = await fetch('/api/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          var j = await res.json().catch(function(){ return {}; });
+          if (res.ok && j.ok !== false) {
+            if (st) { st.style.color = '#166534'; st.textContent = 'Thank you — received securely by info@firmpower.org.'; }
+            form.reset();
+            syncFields();
+          } else {
+            if (st) { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email info@firmpower.org.'; }
+          }
+        } catch (err) {
+          if (st) { st.style.color = '#991B1B'; st.textContent = 'Network error. Please email info@firmpower.org.'; }
+        }
+      });
+    })();
+  </script>`;
+}
+
 function legalDisclaimerHtml() {
   return `
     <div class="legal-box" id="legal">
       <h2>Legal Notice, Methodological Scope &amp; GDPR Zero-Tracking Declaration</h2>
       <p style="margin:0 0 8px;"><strong>Informational &amp; Digest-Only Boundary:</strong> Firm Power Suite (<code>firmpower.org</code>, <code>aipowerindex.energy</code>, <code>bess.report</code>) publishes factual, timestamped attestations derived from official public grid-interconnection registers and public corporate/regulatory filings. Content does <em>not</em> constitute investment, financial, legal, engineering, or regulatory compliance advice.</p>
       <p style="margin:0 0 8px;"><strong>M&amp;A Data Scope &amp; Private Vault:</strong> Public <code>/api/v1/evidence.json</code> endpoints expose the <em>most recent attestation + RFC 3161 DER proof</em> only (<code>public_scope: latest_attestation_only</code>). Full multi-year append-only hash-chain time series and raw NDA-only Private Vault archives are strictly confidential and reserved for institutional/M&amp;A licensing.</p>
-      <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> Interactive asset maps on outlet pages load static <strong>Esri World Dark Gray</strong> basemap tiles (<code>server.arcgisonline.com</code>) with an automatic <strong>OpenStreetMap</strong> (<code>tile.openstreetmap.org</code>) fallback purely for static geographic display. This website sets <strong>no cookies</strong>, loads <strong>no third-party advertising or analytics trackers</strong>, and performs zero cross-site profiling. Feedback submissions are processed solely to respond to the inquiry (editorial &amp; licensing: <a href="mailto:info@firmpower.org">info@firmpower.org</a> &middot; <a href="mailto:desk@aipowerindex.energy">desk@aipowerindex.energy</a>).</p>
+      <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> Interactive asset maps on outlet pages load static <strong>Esri World Dark Gray</strong> basemap tiles (<code>server.arcgisonline.com</code>) with an automatic <strong>OpenStreetMap</strong> (<code>tile.openstreetmap.org</code>) fallback purely for static geographic display. This website sets <strong>no cookies</strong>, loads <strong>no third-party advertising or analytics trackers</strong>, and performs zero cross-site profiling. Optional inquiry or NDA submissions are processed solely to respond to the request (commercial, auditor, M&amp;A &amp; GDPR / AVG contact: <a href="mailto:info@firmpower.org">info@firmpower.org</a>).</p>
     </div>`;
 }
 
 function renderShell({ title, description, canonicalPath, jsonLd, extraHead = "", tickerHtml = "", bodyHtml }) {
   const canonicalUrl = `${cfg.domain}${canonicalPath}`;
-  const navHtml = cfg.nav.map((n) => `<a href="${escHtml(n.href)}">${escHtml(n.label)}</a>`).join("");
+  const navHtml = cfg.nav.map((n) => renderAnchor(n.href, escHtml(n.label))).join("");
+  const suiteLinks = [
+    renderAnchor(SITE_MODE === "hub" ? "/" : "https://firmpower.org/", "firmpower.org"),
+    renderAnchor(SITE_MODE === "aipi" ? "/" : "https://aipowerindex.energy/", "aipowerindex.energy"),
+    renderAnchor(SITE_MODE === "bess" ? "/" : "https://bess.report/", "bess.report"),
+  ].join(" &middot; ");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -292,13 +453,13 @@ function renderShell({ title, description, canonicalPath, jsonLd, extraHead = ""
   ${bodyHtml}
   <footer class="footer">
     <div class="wrap footer-flex">
-      <div>&copy; 2026 Firm Power Suite (firmpower.org &middot; aipowerindex.energy &middot; bess.report) &middot; Append-Only SHA-256 + RFC 3161 Evidence Ledger.</div>
+      <div>&copy; 2026 Firm Power Suite (${suiteLinks}) &middot; Contact: <a href="mailto:info@firmpower.org">info@firmpower.org</a>.</div>
       <div>
         <a href="/llms.txt">llms.txt</a> &middot;
         <a href="/openapi.json">OpenAPI</a> &middot;
         <a href="/feed.xml">RSS</a> &middot;
         <a href="/sitemap.xml">Sitemap</a> &middot;
-        <a href="https://github.com/cadan19/firmpower-verify">Verify Offline</a>
+        ${renderAnchor("https://github.com/cadan19/firmpower-verify", "Verify Offline")}
       </div>
     </div>
   </footer>
@@ -377,7 +538,7 @@ function renderAssetPage(asset) {
     </div>
     <div class="card">
       <h2 style="margin-top:0;font-size:18px;">Offline Verification &amp; Embeddable Badge</h2>
-      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public Evidence Packs return the <em>latest attestation + RFC 3161 DER token</em> only. Full multi-year history is reserved for institutional/M&amp;A licensing. Verify offline via MIT-licensed <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a>:</p>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public Evidence Packs return the <em>latest attestation + RFC 3161 DER token</em> only. Full multi-year history is reserved for institutional/M&amp;A licensing. Verify offline via MIT-licensed ${renderAnchor("https://github.com/cadan19/firmpower-verify", "cadan19/firmpower-verify")}:</p>
       <pre>${escHtml(`python3 firmpower_verify.py --url "${evUrl}"`)}</pre>
       <pre>${escHtml(`[![${cfg.brand} Verified](${badgeUrl})](${cfg.domain}${pagePath})`)}</pre>
     </div>
@@ -428,7 +589,7 @@ function renderHubHomePage(latest) {
           <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Dedicated public ledger tracking physical firm power (nuclear, geothermal, CCGT, fuel cells, grid interconnection) for AI data centers from 2027 to 2035 — distinguishing binding PPAs and active construction from press-release MoUs.</p>
           <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>${aipiAssets.length} verified assets</strong> &middot; <strong>${aipiGw} GW</strong> &middot; Interactive map, live ticker &amp; per-asset RFC 3161 dossiers</p>
         </div>
-        <div><a class="btn" href="https://aipowerindex.energy/">Open aipowerindex.energy &rarr;</a></div>
+        <div>${renderAnchor("https://aipowerindex.energy/", "Open aipowerindex.energy &rarr;", 'class="btn"')}</div>
       </div>
       <div class="card outlet-card bess">
         <div>
@@ -437,7 +598,7 @@ function renderHubHomePage(latest) {
           <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Global battery storage attrition &amp; grid interconnection ledger covering 100+ MW utility deployments across UK NESO TEC, US EIA-860M, ERCOT, CAISO, MISO, SPP, ISO-NE, Europe, Chile &amp; Australia NEM.</p>
           <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>${bessAssets.length} verified assets</strong> &middot; <strong>${bessGw} GW</strong> &middot; Interactive map, live ticker &amp; COD slippage tracking</p>
         </div>
-        <div><a class="btn" style="background:#0F5C6E;" href="https://bess.report/">Open bess.report &rarr;</a></div>
+        <div>${renderAnchor("https://bess.report/", "Open bess.report &rarr;", 'class="btn" style="background:#0F5C6E;"')}</div>
       </div>
     </div>
 
@@ -454,7 +615,7 @@ function renderHubHomePage(latest) {
       </div>
       <div class="faq-item">
         <h3>3. How can an auditor independently verify an attestation without trusting Firm Power servers?</h3>
-        <p>Every attestation row computes a deterministic SHA-256 <code>row_hash</code>, receives an external RFC 3161 DER timestamp from FreeTSA (with DigiCert fallback), and is anchored daily at <code>07:15 UTC</code> into an open-source RFC-6962 SHA-256 Merkle root at <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a>. Auditors run <code>python3 firmpower_verify.py --url ...</code> fully offline using Python stdlib and OpenSSL.</p>
+        <p>Every attestation row computes a deterministic SHA-256 <code>row_hash</code>, receives an external RFC 3161 DER timestamp from FreeTSA (with DigiCert fallback), and is anchored daily at <code>07:15 UTC</code> into an open-source RFC-6962 SHA-256 Merkle root at ${renderAnchor("https://github.com/cadan19/firmpower-verify", "cadan19/firmpower-verify")}. Auditors run <code>python3 firmpower_verify.py --url ...</code> fully offline using Python stdlib and OpenSSL.</p>
       </div>
       <div class="faq-item">
         <h3>4. What is public versus reserved for institutional &amp; M&amp;A licensing?</h3>
@@ -481,47 +642,11 @@ python3 firmpower_verify.py \\
       </div>
     </div>
 
-    <div class="card" id="feedback">
-      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Source Suggestions &amp; Corrections</div>
-      <h2 style="margin:0 0 8px;font-size:20px;">Anonymous Feedback Form</h2>
-      <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">Submit official grid-queue corrections, new &ge; 100 MW filings, or institutional/M&amp;A licensing inquiries. No cookies, no trackers, email optional.</p>
-      <form id="fpFeedback">
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"/>
-        <div class="form-grid">
-          <input type="text" name="name" placeholder="Name (optional)"/>
-          <input type="text" name="organization" placeholder="Organization (optional)"/>
-          <input type="email" name="email" placeholder="Reply email (optional)"/>
-        </div>
-        <textarea name="message" rows="4" required placeholder="Correction, official source URL, or inquiry..."></textarea>
-        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-          <button type="submit" class="btn">Submit Securely</button>
-          <span id="fbStatus" style="font-size:13.5px;color:var(--muted);"></span>
-        </div>
-      </form>
-    </div>
+    ${inquirySectionHtml()}
 
     ${legalDisclaimerHtml()}
   </main>
-  <script>
-    (function(){
-      var form = document.getElementById('fpFeedback'), st = document.getElementById('fbStatus');
-      if (!form) return;
-      form.addEventListener('submit', async function(e){
-        e.preventDefault();
-        st.textContent = 'Sending...';
-        var fd = new FormData(form);
-        var payload = { name: fd.get('name'), organization: fd.get('organization'), email: fd.get('email'), message: fd.get('message'), website: fd.get('website') };
-        try {
-          var res = await fetch('/api/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-          var j = await res.json().catch(function(){ return {}; });
-          if (res.ok && j.ok !== false) { st.style.color = '#166534'; st.textContent = 'Thank you — received securely.'; form.reset(); }
-          else { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email info@firmpower.org.'; }
-        } catch (err) {
-          st.style.color = '#991B1B'; st.textContent = 'Network error. Please email info@firmpower.org.';
-        }
-      });
-    })();
-  </script>`;
+  ${inquiryScriptHtml()}`;
 
   return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, bodyHtml });
 }
@@ -641,13 +766,16 @@ function renderOutletHomePage(latest) {
 
     <div class="card">
       <h2 style="margin-top:0;font-size:18px;">Offline Verification &amp; M&amp;A Data Scope</h2>
-      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public <code>/api/v1/evidence.json</code> serves the latest attestation + RFC 3161 proof only. Full multi-year historical time series and raw grid-queue archives stay strictly inside the NDA Private Vault. Daily Merkle root anchored at <code>07:15 UTC</code> in <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a>.</p>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public <code>/api/v1/evidence.json</code> serves the latest attestation + RFC 3161 proof only. Full multi-year historical time series and raw grid-queue archives stay strictly inside the NDA Private Vault. Daily Merkle root anchored at <code>07:15 UTC</code> in ${renderAnchor("https://github.com/cadan19/firmpower-verify", "cadan19/firmpower-verify")}.</p>
       <pre>curl -s "${escHtml(API_BASE)}/api/v1/latest.json?site=${escHtml(cfg.siteCode)}"
 python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key=${escHtml(assets[0]?.asset_key || "aipi:418")}"</pre>
     </div>
 
+    ${inquirySectionHtml()}
+
     ${legalDisclaimerHtml()}
   </main>
+  ${inquiryScriptHtml()}
   <script>
     window.__FP_POINTS__ = ${JSON.stringify(mapPoints).replaceAll("</", "<\\/")};
     (function(){
