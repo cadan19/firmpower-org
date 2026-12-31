@@ -214,14 +214,24 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
 .nav-links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
 .nav-links a{color:#CBD5E1;font-weight:500}.nav-links a:hover{color:#fff}
-.ticker-bar{background:#070D1F;color:#E2E8F0;border-bottom:1px solid rgba(255,255,255,.08);overflow:hidden;white-space:nowrap;font-size:12.5px;padding:8px 0}
-.ticker-track{display:inline-block;padding-left:100%;animation:fp-scroll 55s linear infinite}
-.ticker-bar:hover .ticker-track{animation-play-state:paused}
-.ticker-item{display:inline-block;margin-right:34px;color:#CBD5E1}
-.ticker-item strong{color:#fff}
-.ticker-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#10B981}
+.ticker-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;flex-shrink:0}
 .ticker-dot.warn{background:#F59E0B}.ticker-dot.danger{background:#EF4444}
-@keyframes fp-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.map-shell{border:1px solid #1e293b;border-radius:10px;overflow:hidden;background:#090e17;box-shadow:0 4px 18px rgba(9,14,23,.18)}
+.fp-desk-ticker{display:flex;align-items:stretch;background:#070d16;border-top:1px solid #1e293b;overflow:hidden;position:relative;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;color:#cbd5e1}
+.fp-desk-badge{position:relative;z-index:2;display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0f192b;color:#2dd4bf;border-right:1px solid #334155;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.fp-desk-dot{width:7px;height:7px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 8px rgba(45,212,191,.75);animation:fp-pulse 2.2s ease-in-out infinite}
+.fp-desk-viewport{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%)}
+.fp-desk-track{display:flex;width:max-content;will-change:transform;animation:fp-desk-scroll var(--fp-ticker-dur,100s) linear infinite}
+.fp-desk-group{display:flex;align-items:center;gap:22px;padding-left:16px;padding-right:10px;white-space:nowrap;flex-shrink:0}
+.fp-desk-ticker:hover .fp-desk-track,.fp-desk-ticker:focus-within .fp-desk-track{animation-play-state:paused}
+.fp-desk-item{appearance:none;background:transparent;border:none;padding:3px 7px;border-radius:4px;font:inherit;color:#cbd5e1;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
+.fp-desk-item:hover,.fp-desk-item:focus-visible{background:rgba(45,212,191,.14);color:#fff;outline:1px solid rgba(45,212,191,.45)}
+.fp-desk-item strong{color:#f1f5f9}
+.fp-desk-sep{color:#334155}
+@keyframes fp-desk-scroll{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
+@keyframes fp-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.fp-desk-track{animation:none !important}.fp-desk-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.fp-desk-dot{animation:none}}
+tr.row-highlight td{background:#ecfeff !important;box-shadow:inset 0 2px 0 #0d9488,inset 0 -2px 0 #0d9488;transition:background .3s ease}
 .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:#fff;padding:42px 0 36px}
 .hero h1{margin:0 0 12px;font-size:clamp(26px,3.6vw,38px);line-height:1.18;letter-spacing:-0.02em}
 .hero p{margin:0;max-width:860px;color:#CBD5E1;font-size:16px}
@@ -263,7 +273,7 @@ pre{background:#0F172A;color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:a
 .legal-box{background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:18px 20px;font-size:12.5px;color:#475569;line-height:1.6}
 .legal-box h2{font-size:14px;color:var(--navy);margin:0 0 8px}
 #fp-map,#fp-map.leaflet-container,.leaflet-container{background:#090e17}
-#fp-map{height:400px;width:100%;border-radius:10px;border:1px solid #1e293b;background:#090e17;box-shadow:0 4px 18px rgba(9,14,23,.18)}
+#fp-map{height:400px;width:100%}
 .leaflet-control-zoom{border:1px solid #1e293b !important;box-shadow:0 2px 8px rgba(0,0,0,.45) !important;border-radius:8px;overflow:hidden}
 .leaflet-control-zoom a{background:#0d1520 !important;color:#e2e8f0 !important;border-bottom:1px solid #1e293b !important}
 .leaflet-control-zoom a:hover{background:#162235 !important;color:#fff !important}
@@ -273,7 +283,7 @@ pre{background:#0F172A;color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:a
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1520 !important;color:#e2e8f0 !important;border:1px solid #1e293b;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 .leaflet-popup-content a{color:#38bdf8;font-weight:600}
 .fp-osm-dark{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
-@media (max-width:640px){.wrap{padding:0 14px}#fp-map{height:300px}.card{padding:16px}}
+@media (max-width:640px){.wrap{padding:0 14px}#fp-map{height:300px}.card{padding:16px}.fp-desk-badge{padding:8px 10px;font-size:10px;letter-spacing:.05em}.fp-desk-ticker{font-size:11px}}
 .footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font-size:13px;background:#fff}
 .footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .hp{position:absolute;left:-9999px;opacity:0}
@@ -417,7 +427,7 @@ function legalDisclaimerHtml() {
     </div>`;
 }
 
-function renderShell({ title, description, canonicalPath, jsonLd, extraHead = "", tickerHtml = "", bodyHtml }) {
+function renderShell({ title, description, canonicalPath, jsonLd, extraHead = "", bodyHtml }) {
   const canonicalUrl = `${cfg.domain}${canonicalPath}`;
   const navHtml = cfg.nav.map((n) => renderAnchor(n.href, escHtml(n.label))).join("");
   const suiteLinks = [
@@ -449,7 +459,6 @@ function renderShell({ title, description, canonicalPath, jsonLd, extraHead = ""
       <nav class="nav-links">${navHtml}</nav>
     </div>
   </header>
-  ${tickerHtml}
   ${bodyHtml}
   <footer class="footer">
     <div class="wrap footer-flex">
@@ -670,12 +679,11 @@ function renderOutletHomePage(latest) {
     distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${API_BASE}/api/v1/latest.json?site=${cfg.siteCode}` }],
   };
 
-  const tickerItems = assets.slice(0, 20).map((a) => {
+  const tickerButtons = assets.slice(0, 36).map((a) => {
     const tone = slippageTone(a.cod_slippage_flag);
     const dotCls = tone === "danger" ? "danger" : (tone === "warn" ? "warn" : "");
-    return `<span class="ticker-item"><span class="ticker-dot ${dotCls}"></span><strong>${escHtml(a.asset_name)}</strong> (${escHtml(a.market_iso)} &middot; ${escHtml(fmtMw(a.capacity_mw))}) &middot; ${escHtml(a.contract_reality)} &middot; ${escHtml(a.cod_slippage_flag || "ON_TRACK")}</span>`;
+    return `<button type="button" class="fp-desk-item" data-key="${escHtml(a.asset_key)}" title="Jump to ${escHtml(a.asset_name)} in ledger"><span class="ticker-dot ${dotCls}" aria-hidden="true"></span><strong>${escHtml(a.asset_name)}</strong><span>(${escHtml(a.market_iso)} &middot; ${escHtml(fmtMw(a.capacity_mw))})</span><span class="fp-desk-sep">&middot;</span><span>${escHtml(a.contract_reality)}</span><span class="fp-desk-sep">&middot;</span><span>${escHtml(a.cod_slippage_flag || "ON_TRACK")}</span><span class="fp-desk-sep">&middot;</span><span>#${escHtml(String(a.row_hash || "").slice(0, 8))}</span></button>`;
   }).join("");
-  const tickerHtml = `<div class="ticker-bar" aria-label="Live verified attestations ticker"><div class="ticker-track" id="fpTicker">${tickerItems}${tickerItems}</div></div>`;
 
   const mapPoints = assets.map((a, idx) => {
     const [lat, lng] = coordsForAsset(a, idx);
@@ -696,7 +704,7 @@ function renderOutletHomePage(latest) {
   const rowsHtml = assets.map((a, idx) => {
     const evUrl = `${API_BASE}/api/v1/evidence.json?key=${encodeURIComponent(a.asset_key)}`;
     const extraCls = idx >= INITIAL_ROWS ? " class=\"extra-row\"" : "";
-    return `<tr${extraCls} data-market="${escHtml(a.market_iso || "")}" data-reality="${escHtml(a.contract_reality || "")}">
+    return `<tr${extraCls} id="row-${escHtml(slugify(a.asset_key))}" data-key="${escHtml(a.asset_key)}" data-market="${escHtml(a.market_iso || "")}" data-reality="${escHtml(a.contract_reality || "")}">
       <td><a href="${escHtml(assetPathFor(a))}" style="font-weight:600;">${escHtml(a.asset_name)}</a><div class="mono" style="color:var(--muted);margin-top:2px;">${escHtml(a.asset_key)} &middot; ${escHtml(a.source_type)}</div></td>
       <td><strong>${escHtml(a.market_iso || "Global")}</strong></td>
       <td style="white-space:nowrap;"><strong>${escHtml(fmtMw(a.capacity_mw))}</strong>${a.capacity_mwh ? `<div style="font-size:12px;color:var(--muted);">${escHtml(a.capacity_mwh)} MWh</div>` : ""}</td>
@@ -731,7 +739,18 @@ function renderOutletHomePage(latest) {
         <h2 style="margin:0;font-size:19px;">Global Verified Footprint (${assets.length} Assets)</h2>
         <div style="font-size:12.5px;color:#334155;font-weight:500;"><span style="color:#10B981;">&#9679;</span> Binding / Under Construction &nbsp; <span style="color:#38BDF8;">&#9679;</span> Permitted / PPA &nbsp; <span style="color:#94A3B8;">&#9679;</span> Queue / Announced &nbsp; <span style="color:#EF4444;">&#9679;</span> Delayed / Cancelled</div>
       </div>
-      <div id="fp-map" role="region" aria-label="Interactive global asset map"></div>
+      <div class="map-shell">
+        <div id="fp-map" role="region" aria-label="Interactive global asset map"></div>
+        <div class="fp-desk-ticker" role="region" aria-label="Live Desk Attestations Ticker">
+          <span class="fp-desk-badge"><span class="fp-desk-dot" aria-hidden="true"></span><span>LIVE DESK</span></span>
+          <div class="fp-desk-viewport">
+            <div class="fp-desk-track" id="fpDeskTrack">
+              <div class="fp-desk-group">${tickerButtons}</div>
+              <div class="fp-desk-group" aria-hidden="true">${tickerButtons}</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="card" id="ledger">
@@ -807,6 +826,39 @@ python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key
       q.addEventListener('input', apply); m.addEventListener('change', apply); r.addEventListener('change', apply);
       apply();
 
+      var track = document.getElementById('fpDeskTrack');
+      var highlightTimer = null;
+      function updateTickerSpeed(){
+        if (!track) return;
+        var firstGroup = track.querySelector('.fp-desk-group');
+        var w = firstGroup ? firstGroup.getBoundingClientRect().width : 0;
+        var dur = Math.max(80, Math.min(140, Math.round((w || 3600) / 40)));
+        track.style.setProperty('--fp-ticker-dur', dur + 's');
+      }
+      updateTickerSpeed();
+      window.addEventListener('resize', updateTickerSpeed);
+      if (track) {
+        track.addEventListener('click', function(ev){
+          var item = ev.target.closest('.fp-desk-item');
+          if (!item) return;
+          var key = item.getAttribute('data-key');
+          var idx = rows.findIndex(function(tr){ return tr.dataset.key === key; });
+          if (idx < 0) return;
+          var targetRow = trsFallback(rows, idx);
+          if (q.value || m.value || r.value) {
+            q.value = ''; m.value = ''; r.value = '';
+          }
+          if (idx >= INITIAL) expanded = true;
+          apply();
+          targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          rows.forEach(function(tr){ tr.classList.remove('row-highlight'); });
+          targetRow.classList.add('row-highlight');
+          if (highlightTimer) clearTimeout(highlightTimer);
+          highlightTimer = setTimeout(function(){ targetRow.classList.remove('row-highlight'); }, 4000);
+        });
+      }
+      function trsFallback(arr, i){ return arr[i]; }
+
       if (window.L && document.getElementById('fp-map')) {
         var map = L.map('fp-map', { scrollWheelZoom: false }).setView([32, -18], 2);
         var primaryTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
@@ -856,7 +908,7 @@ python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key
     })();
   </script>`;
 
-  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, extraHead, tickerHtml, bodyHtml });
+  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, extraHead, bodyHtml });
 }
 
 function buildLlmsTxt(latest, full = false) {
