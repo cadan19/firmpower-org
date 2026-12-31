@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SITE_MODE = (process.env.SITE_MODE || "hub").toLowerCase(); // 'hub' | 'aipi' | 'bess'
-const API_BASE = (process.env.FP_API_BASE || "https://fp-proxy.ops-64b.workers.dev").replace(/\/+$/, "");
 const DIST_DIR = path.join(process.cwd(), "dist");
 
 const SITE_CFG = {
@@ -63,6 +62,9 @@ const SITE_CFG = {
 };
 
 const cfg = SITE_CFG[SITE_MODE] || SITE_CFG.hub;
+// Always render clean custom-domain URLs (zero workers.dev or n8n.cloud in public output)
+const API_BASE = (process.env.FP_PUBLIC_API_BASE || cfg.domain).replace(/\/+$/, "");
+const BUILD_FALLBACK_ORIGIN = (process.env.FP_BUILD_ORIGIN || "").replace(/\/+$/, "");
 
 function escHtml(s) {
   return String(s ?? "")
@@ -571,14 +573,32 @@ ${entries}
 </urlset>\n`;
 }
 
+async function fetchLatestJson(siteCode) {
+  const candidates = [`${API_BASE}/api/v1/latest.json?site=${siteCode}`];
+  if (BUILD_FALLBACK_ORIGIN && BUILD_FALLBACK_ORIGIN !== API_BASE) {
+    candidates.push(`${BUILD_FALLBACK_ORIGIN}/api/v1/latest.json?site=${siteCode}`);
+  }
+  let lastErr = null;
+  for (const url of candidates) {
+    try {
+      console.log(`Fetching live FirmPower attestations from ${url} ...`);
+      const res = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": "firmpower-pages-builder/1.0" },
+      });
+      if (res.ok) {
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("json")) return await res.json();
+      }
+      lastErr = new Error(`HTTP ${res.status} from ${url}`);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("Failed to fetch FirmPower attestations");
+}
+
 async function main() {
-  const url = `${API_BASE}/api/v1/latest.json?site=${cfg.siteCode}`;
-  console.log(`Fetching live FirmPower attestations from ${url} ...`);
-  const res = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "firmpower-pages-builder/1.0" },
-  });
-  if (!res.ok) throw new Error(`API HTTP ${res.status}: ${await res.text()}`);
-  const latest = await res.json();
+  const latest = await fetchLatestJson(cfg.siteCode);
   const assets = Array.isArray(latest.assets) ? latest.assets : [];
 
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
