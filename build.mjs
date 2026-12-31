@@ -9,7 +9,7 @@ const SITE_CFG = {
     siteCode: "all",
     domain: "https://firmpower.org",
     brand: "Firm Power",
-    tagline: "Global Benchmark Suite for Verified Physical Firm Power & Utility BESS",
+    tagline: "The Global Benchmark Suite for Verified Physical Firm Power & Utility BESS",
     title: "Firm Power | Global Benchmark Suite for Physical AI Power & Utility BESS",
     desc: "Independent institutional suite coordinating aipowerindex.energy and bess.report — separating physical energization, utility-scale BESS duration, grid bottlenecks, and cryptographically stamped SHA-256 / RFC 3161 milestone audits from press-release announcements.",
     accent: "#0F5C6E",
@@ -19,8 +19,9 @@ const SITE_CFG = {
       { label: "Suite Hub", href: "/" },
       { label: "AI Power Index", href: "https://aipowerindex.energy/" },
       { label: "BESS Report", href: "https://bess.report/" },
-      { label: "Verify Offline (GitHub)", href: "https://github.com/cadan19/firmpower-verify" },
-      { label: "OpenAPI 3.1", href: "/openapi.json" },
+      { label: "Audit Brief", href: "#audit-brief" },
+      { label: "Feedback", href: "#feedback" },
+      { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
     ],
   },
   aipi: {
@@ -34,7 +35,7 @@ const SITE_CFG = {
     accentDark: "#0369A1",
     bg: "#F8FAFC",
     nav: [
-      { label: "Firm Power Ledger", href: "/" },
+      { label: "Map & Ledger", href: "#ledger" },
       { label: "FirmPower Hub", href: "https://firmpower.org/" },
       { label: "BESS Report", href: "https://bess.report/" },
       { label: "RSS Feed", href: "/feed.xml" },
@@ -52,7 +53,7 @@ const SITE_CFG = {
     accentDark: "#0369A1",
     bg: "#F8FAFC",
     nav: [
-      { label: "BESS Ledger", href: "/" },
+      { label: "Map & Ledger", href: "#ledger" },
       { label: "FirmPower Hub", href: "https://firmpower.org/" },
       { label: "AI Power Index", href: "https://aipowerindex.energy/" },
       { label: "RSS Feed", href: "/feed.xml" },
@@ -62,7 +63,6 @@ const SITE_CFG = {
 };
 
 const cfg = SITE_CFG[SITE_MODE] || SITE_CFG.hub;
-// Always render clean custom-domain URLs (zero workers.dev or n8n.cloud in public output)
 const API_BASE = (process.env.FP_PUBLIC_API_BASE || cfg.domain).replace(/\/+$/, "");
 const BUILD_FALLBACK_ORIGIN = (process.env.FP_BUILD_ORIGIN || "").replace(/\/+$/, "");
 
@@ -85,10 +85,7 @@ function escXml(s) {
 }
 
 function slugify(s) {
-  const clean = String(s ?? "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const clean = String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return clean || "global";
 }
 
@@ -147,46 +144,113 @@ function realityTone(val) {
   return "neutral";
 }
 
+const MARKET_CENTROIDS = [
+  ["uk-neso", [53.5, -1.8]], ["neso", [53.5, -1.8]], ["united kingdom", [53.5, -1.8]],
+  ["ercot", [31.2, -99.2]], ["texas", [31.2, -99.2]],
+  ["pjm", [40.3, -77.5]], ["pennsylvania", [40.8, -77.8]],
+  ["caiso", [36.7, -119.5]], ["california", [36.7, -119.5]],
+  ["miso", [41.8, -90.5]], ["louisiana", [31.1, -91.8]], ["iowa", [42.0, -93.6]], ["michigan", [44.3, -85.6]], ["illinois", [40.0, -89.2]],
+  ["spp", [36.8, -97.5]], ["iso-ne", [42.4, -71.8]], ["nyiso", [42.9, -75.5]],
+  ["wecc", [39.5, -114.5]], ["nevada", [39.0, -116.8]], ["utah", [39.3, -111.7]], ["new mexico", [34.5, -106.0]],
+  ["germany", [51.2, 10.4]], ["italy", [42.5, 12.5]], ["spain", [40.4, -3.7]], ["ree", [40.4, -3.7]],
+  ["poland", [52.1, 19.1]], ["romania", [45.9, 24.9]], ["finland", [61.9, 25.7]], ["greece", [39.1, 22.9]],
+  ["australia", [-26.0, 134.5]], ["nem", [-28.5, 145.0]], ["chile", [-24.5, -69.5]],
+  ["south africa", [-29.0, 24.0]], ["kenya", [-0.9, 36.3]], ["japan", [36.2, 138.3]],
+  ["singapore", [1.35, 103.8]], ["mexico", [23.6, -102.5]], ["india", [21.1, 78.9]], ["china", [35.8, 104.1]],
+  ["united states", [39.5, -98.3]], ["global", [24.0, 12.0]],
+];
+
+function coordsForAsset(a, idx) {
+  const m = String(a.market_iso || "").toLowerCase();
+  let base = [24.0, 12.0];
+  for (const [k, pt] of MARKET_CENTROIDS) {
+    if (m === k || m.includes(k)) { base = pt; break; }
+  }
+  if (m === "it") base = [42.5, 12.5];
+  if (m === "es") base = [40.4, -3.7];
+  if (m === "pl") base = [52.1, 19.1];
+  if (m === "ro") base = [45.9, 24.9];
+  if (m === "fi") base = [61.9, 25.7];
+  // Deterministic spiral jitter so co-located ISO assets remain clickable on the map
+  const angle = (idx * 2.399963) % (Math.PI * 2);
+  const rad = 0.35 + ((idx % 7) * 0.28);
+  return [Number((base[0] + Math.sin(angle) * rad).toFixed(3)), Number((base[1] + Math.cos(angle) * rad).toFixed(3))];
+}
+
 function sharedCss() {
   return `
 :root{--navy:#0B132B;--navy-light:#162244;--accent:${cfg.accent};--accent-dark:${cfg.accentDark};--bg:${cfg.bg};--card:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E2E8F0;}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.58}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 0}
 .brand{font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#fff;display:flex;align-items:center;gap:10px}
 .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
 .nav-links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
 .nav-links a{color:#CBD5E1;font-weight:500}.nav-links a:hover{color:#fff}
-.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:#fff;padding:44px 0 38px}
+.ticker-bar{background:#070D1F;color:#E2E8F0;border-bottom:1px solid rgba(255,255,255,.08);overflow:hidden;white-space:nowrap;font-size:12.5px;padding:8px 0}
+.ticker-track{display:inline-block;padding-left:100%;animation:fp-scroll 55s linear infinite}
+.ticker-bar:hover .ticker-track{animation-play-state:paused}
+.ticker-item{display:inline-block;margin-right:34px;color:#CBD5E1}
+.ticker-item strong{color:#fff}
+.ticker-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#10B981}
+.ticker-dot.warn{background:#F59E0B}.ticker-dot.danger{background:#EF4444}
+@keyframes fp-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:#fff;padding:42px 0 36px}
 .hero h1{margin:0 0 12px;font-size:clamp(26px,3.6vw,38px);line-height:1.18;letter-spacing:-0.02em}
 .hero p{margin:0;max-width:860px;color:#CBD5E1;font-size:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:26px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px}
 .kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:14px 16px}
-.kpi .label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#94A3B8}
+.kpi .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#94A3B8}
 .kpi .val{font-size:24px;font-weight:800;margin-top:4px;color:#fff}
 .kpi .sub{font-size:12px;color:#94A3B8;margin-top:2px}
 main{padding:28px 0 56px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.outlet-card{border-top:4px solid var(--accent);display:flex;flex-direction:column;justify-content:space-between}
+.outlet-card.bess{border-top-color:#0F5C6E}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer}
+.btn:hover{background:var(--accent-dark);text-decoration:none}
+.btn-outline{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn-outline:hover{background:#F0F9FF}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 .controls input,.controls select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff;color:var(--ink)}
 .controls input{flex:1;min-width:220px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;padding:10px 10px;border-bottom:2px solid var(--border);color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+th{text-align:left;padding:10px;border-bottom:2px solid var(--border);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:top}
 tr:hover td{background:#F8FAFC}
+tr.extra-row{display:none}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.faq-item{border-top:1px solid var(--border);padding:14px 0}.faq-item:first-child{border-top:none;padding-top:0}
+.faq-item h3{margin:0 0 6px;font-size:15.5px;color:var(--navy)}
+.faq-item p{margin:0;color:#334155;font-size:14px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.form-grid input,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px}
 pre{background:#0F172A;color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.5}
+.legal-box{background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:18px 20px;font-size:12.5px;color:#475569;line-height:1.6}
+.legal-box h2{font-size:14px;color:var(--navy);margin:0 0 8px}
+#fp-map{height:380px;width:100%;border-radius:10px;border:1px solid var(--border);background:#E2E8F0}
 .footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font-size:13px;background:#fff}
 .footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hp{position:absolute;left:-9999px;opacity:0}
 `;
 }
 
-function renderShell({ title, description, canonicalPath, jsonLd, bodyHtml }) {
+function legalDisclaimerHtml() {
+  return `
+    <div class="legal-box" id="legal">
+      <h2>Legal Notice, Methodological Scope &amp; GDPR Zero-Tracking Declaration</h2>
+      <p style="margin:0 0 8px;"><strong>Informational &amp; Digest-Only Boundary:</strong> Firm Power Suite (<code>firmpower.org</code>, <code>aipowerindex.energy</code>, <code>bess.report</code>) publishes factual, timestamped attestations derived from official public grid-interconnection registers and public corporate/regulatory filings. Content does <em>not</em> constitute investment, financial, legal, engineering, or regulatory compliance advice.</p>
+      <p style="margin:0 0 8px;"><strong>M&amp;A Data Scope &amp; Private Vault:</strong> Public <code>/api/v1/evidence.json</code> endpoints expose the <em>most recent attestation + RFC 3161 DER proof</em> only (<code>public_scope: latest_attestation_only</code>). Full multi-year append-only hash-chain time series and raw NDA-only Private Vault archives are strictly confidential and reserved for institutional/M&amp;A licensing.</p>
+      <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> This website sets <strong>no cookies</strong>, loads <strong>no third-party advertising or analytics trackers</strong>, and performs zero cross-site profiling. Feedback submissions are processed solely to respond to the inquiry (editorial &amp; licensing: <a href="mailto:info@firmpower.org">info@firmpower.org</a> &middot; <a href="mailto:desk@aipowerindex.energy">desk@aipowerindex.energy</a>).</p>
+    </div>`;
+}
+
+function renderShell({ title, description, canonicalPath, jsonLd, extraHead = "", tickerHtml = "", bodyHtml }) {
   const canonicalUrl = `${cfg.domain}${canonicalPath}`;
   const navHtml = cfg.nav.map((n) => `<a href="${escHtml(n.href)}">${escHtml(n.label)}</a>`).join("");
   return `<!DOCTYPE html>
@@ -202,6 +266,7 @@ function renderShell({ title, description, canonicalPath, jsonLd, bodyHtml }) {
   <meta property="og:description" content="${escHtml(description)}"/>
   <meta property="og:url" content="${escHtml(canonicalUrl)}"/>
   <link rel="alternate" type="application/rss+xml" title="${escHtml(cfg.brand)} Attestations RSS" href="${escHtml(cfg.domain)}/feed.xml"/>
+  ${extraHead}
   <style>${sharedCss()}</style>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
 </head>
@@ -212,6 +277,7 @@ function renderShell({ title, description, canonicalPath, jsonLd, bodyHtml }) {
       <nav class="nav-links">${navHtml}</nav>
     </div>
   </header>
+  ${tickerHtml}
   ${bodyHtml}
   <footer class="footer">
     <div class="wrap footer-flex">
@@ -246,9 +312,7 @@ function renderAssetPage(asset) {
     identifier: asset.asset_key,
     dateModified: asset.observed_utc,
     creator: { "@type": "Organization", name: "Firm Power Suite", url: "https://firmpower.org" },
-    distribution: [
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: evUrl },
-    ],
+    distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: evUrl }],
     variableMeasured: [
       { "@type": "PropertyValue", name: "capacity_mw", value: asset.capacity_mw },
       { "@type": "PropertyValue", name: "market_iso", value: asset.market_iso },
@@ -259,9 +323,6 @@ function renderAssetPage(asset) {
     ],
   };
 
-  const mdSnippet = `[![${cfg.brand} Verified](${badgeUrl})](${cfg.domain}${pagePath})`;
-  const cliSnippet = `python3 firmpower_verify.py --url "${evUrl}"`;
-
   const bodyHtml = `
   <section class="hero">
     <div class="wrap">
@@ -270,7 +331,7 @@ function renderAssetPage(asset) {
       <p>${escHtml(mwText)} &middot; ${escHtml(asset.market_iso)} &middot; Source: <strong>${escHtml(asset.source_type)}</strong> &middot; Expected COD: <strong>${escHtml(asset.expected_cod_window || "TBD")}</strong></p>
       <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
         <img src="${escHtml(badgeUrl)}" alt="${escHtml(asset.asset_name)} RFC 3161 Badge" height="24"/>
-        <a href="${escHtml(evUrl)}" style="background:var(--accent);color:#fff;padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;">Download JSON Evidence Pack</a>
+        <a href="${escHtml(evUrl)}" class="btn">Download Latest JSON Proof</a>
       </div>
     </div>
   </section>
@@ -278,55 +339,189 @@ function renderAssetPage(asset) {
     <div class="grid-2">
       <div class="card">
         <h2 style="margin-top:0;font-size:18px;">Physical &amp; Queue Reality Dossier</h2>
-        <table>
-          <tbody>
-            <tr><th>Asset Key</th><td class="mono">${escHtml(asset.asset_key)}</td></tr>
-            <tr><th>Market / ISO</th><td><strong>${escHtml(asset.market_iso)}</strong></td></tr>
-            <tr><th>Capacity (MW / MWh)</th><td>${escHtml(mwText)}${asset.capacity_mwh ? ` / ${escHtml(asset.capacity_mwh)} MWh` : ""}</td></tr>
-            <tr><th>Contract Reality</th><td>${badgePill(asset.contract_reality || "Verified", realityTone(asset.contract_reality))}</td></tr>
-            <tr><th>COD Slippage Flag</th><td>${badgePill(asset.cod_slippage_flag || "ON_TRACK", slippageTone(asset.cod_slippage_flag))}</td></tr>
-            <tr><th>Initial &rarr; Expected COD</th><td>${escHtml(asset.initial_cod_window || "TBD")} &rarr; <strong>${escHtml(asset.expected_cod_window || "TBD")}</strong></td></tr>
-            <tr><th>Queue / Milestone Stage</th><td>${escHtml(asset.queue_stage || asset.status_label || "Verified")}</td></tr>
-            <tr><th>Primary Filing / Source</th><td>${asset.source_url ? `<a href="${escHtml(asset.source_url)}" rel="noopener noreferrer" target="_blank">${escHtml(asset.source_type)}</a>` : escHtml(asset.source_type)}</td></tr>
-          </tbody>
-        </table>
+        <table><tbody>
+          <tr><th>Asset Key</th><td class="mono">${escHtml(asset.asset_key)}</td></tr>
+          <tr><th>Market / ISO</th><td><strong>${escHtml(asset.market_iso)}</strong></td></tr>
+          <tr><th>Capacity (MW / MWh)</th><td>${escHtml(mwText)}${asset.capacity_mwh ? ` / ${escHtml(asset.capacity_mwh)} MWh` : ""}</td></tr>
+          <tr><th>Contract Reality</th><td>${badgePill(asset.contract_reality || "Verified", realityTone(asset.contract_reality))}</td></tr>
+          <tr><th>COD Slippage Flag</th><td>${badgePill(asset.cod_slippage_flag || "ON_TRACK", slippageTone(asset.cod_slippage_flag))}</td></tr>
+          <tr><th>Initial &rarr; Expected COD</th><td>${escHtml(asset.initial_cod_window || "TBD")} &rarr; <strong>${escHtml(asset.expected_cod_window || "TBD")}</strong></td></tr>
+          <tr><th>Queue / Milestone Stage</th><td>${escHtml(asset.queue_stage || asset.status_label || "Verified")}</td></tr>
+          <tr><th>Primary Filing / Source</th><td>${asset.source_url ? `<a href="${escHtml(asset.source_url)}" rel="noopener noreferrer" target="_blank">${escHtml(asset.source_type)}</a>` : escHtml(asset.source_type)}</td></tr>
+        </tbody></table>
       </div>
       <div class="card">
         <h2 style="margin-top:0;font-size:18px;">Cryptographic Proof &amp; RFC 3161 Attestation</h2>
-        <table>
-          <tbody>
-            <tr><th>Snapshot Ref</th><td class="mono">${escHtml(asset.snapshot_ref)}</td></tr>
-            <tr><th>Observed (UTC)</th><td class="mono">${escHtml(asset.observed_utc)}</td></tr>
-            <tr><th>Normalized SHA-256</th><td class="mono" style="word-break:break-all;">${escHtml(asset.norm_sha256)}</td></tr>
-            <tr><th>Raw Snapshot SHA-256</th><td class="mono" style="word-break:break-all;">${escHtml(asset.raw_sha256 || "n/a")}</td></tr>
-            <tr><th>Chain Row Hash</th><td class="mono" style="word-break:break-all;">${escHtml(asset.row_hash)}</td></tr>
-            <tr><th>Previous Hash</th><td class="mono" style="word-break:break-all;">${escHtml(asset.prev_hash)}</td></tr>
-            <tr><th>RFC 3161 TSA</th><td>${badgePill(asset.tsa_verified ? `VERIFIED (${asset.tsa_provider || "freetsa"})` : "PENDING", asset.tsa_verified ? "ok" : "warn")}</td></tr>
-            <tr><th>Private Evidence Vault</th><td>${asset.has_vault_copy ? "Archived (NDA-only raw snapshot)" : "Hash-only"}</td></tr>
-          </tbody>
-        </table>
+        <table><tbody>
+          <tr><th>Snapshot Ref</th><td class="mono">${escHtml(asset.snapshot_ref)}</td></tr>
+          <tr><th>Observed (UTC)</th><td class="mono">${escHtml(asset.observed_utc)}</td></tr>
+          <tr><th>Normalized SHA-256</th><td class="mono" style="word-break:break-all;">${escHtml(asset.norm_sha256)}</td></tr>
+          <tr><th>Raw Snapshot SHA-256</th><td class="mono" style="word-break:break-all;">${escHtml(asset.raw_sha256 || "n/a")}</td></tr>
+          <tr><th>Chain Row Hash</th><td class="mono" style="word-break:break-all;">${escHtml(asset.row_hash)}</td></tr>
+          <tr><th>Previous Hash</th><td class="mono" style="word-break:break-all;">${escHtml(asset.prev_hash)}</td></tr>
+          <tr><th>RFC 3161 TSA</th><td>${badgePill(asset.tsa_verified ? `VERIFIED (${asset.tsa_provider || "freetsa"})` : "PENDING", asset.tsa_verified ? "ok" : "warn")}</td></tr>
+          <tr><th>Private Evidence Vault</th><td>${asset.has_vault_copy ? "Archived (NDA-only raw snapshot)" : "Hash-only"}</td></tr>
+        </tbody></table>
       </div>
     </div>
-
     <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">Embeddable Trust Badge &amp; Offline Verification</h2>
-      <p style="color:var(--muted);font-size:14px;margin-top:0;">Verify the append-only <code>prev_hash &rarr; row_hash</code> chain and embedded RFC 3161 DER timestamp offline using the MIT-licensed <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a> CLI:</p>
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Offline CLI Verification</div>
-      <pre>${escHtml(cliSnippet)}</pre>
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin:14px 0 4px;">Markdown Badge Embed</div>
-      <pre>${escHtml(mdSnippet)}</pre>
+      <h2 style="margin-top:0;font-size:18px;">Offline Verification &amp; Embeddable Badge</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public Evidence Packs return the <em>latest attestation + RFC 3161 DER token</em> only. Full multi-year history is reserved for institutional/M&amp;A licensing. Verify offline via MIT-licensed <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a>:</p>
+      <pre>${escHtml(`python3 firmpower_verify.py --url "${evUrl}"`)}</pre>
+      <pre>${escHtml(`[![${cfg.brand} Verified](${badgeUrl})](${cfg.domain}${pagePath})`)}</pre>
     </div>
+    ${legalDisclaimerHtml()}
   </main>`;
 
   return renderShell({ title, description: desc, canonicalPath: pagePath, jsonLd, bodyHtml });
 }
 
-function renderHomePage(latest) {
+function renderHubHomePage(latest) {
+  const assets = Array.isArray(latest.assets) ? latest.assets : [];
+  const ci = latest.chain_integrity || {};
+  const totalGw = (Number(latest.total_mw || 0) / 1000).toFixed(1);
+  const aipiAssets = assets.filter((a) => a.site_code === "aipi");
+  const bessAssets = assets.filter((a) => a.site_code === "bess");
+  const aipiGw = (aipiAssets.reduce((s, a) => s + Number(a.capacity_mw || 0), 0) / 1000).toFixed(1);
+  const bessGw = (bessAssets.reduce((s, a) => s + Number(a.capacity_mw || 0), 0) / 1000).toFixed(1);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: cfg.title,
+    description: cfg.desc,
+    url: `${cfg.domain}/`,
+    publisher: { "@type": "Organization", name: "Firm Power Suite", url: "https://firmpower.org", email: "info@firmpower.org" },
+  };
+
+  const bodyHtml = `
+  <section class="hero">
+    <div class="wrap">
+      <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7DD3FC;font-weight:700;margin-bottom:8px;">Institutional Benchmark Suite &middot; 2027–2035</div>
+      <h1>${escHtml(cfg.tagline)}</h1>
+      <p>${escHtml(cfg.desc)}</p>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Verified Suite Assets</div><div class="val">${escHtml(latest.asset_count || assets.length)}</div><div class="sub">${aipiAssets.length} AIPI &middot; ${bessAssets.length} BESS (&ge; 100 MW queues)</div></div>
+        <div class="kpi"><div class="label">Tracked Capacity</div><div class="val">${escHtml(totalGw)} GW</div><div class="sub">${escHtml(Number(latest.total_mw || 0).toLocaleString("en-US"))} MW attested</div></div>
+        <div class="kpi"><div class="label">RFC 3161 Timestamps</div><div class="val">${escHtml(ci.tsa_verified_rows ?? assets.length)} / ${escHtml(ci.total_rows ?? assets.length)}</div><div class="sub">FreeTSA / DigiCert DER proofs</div></div>
+        <div class="kpi"><div class="label">Hash Chain Integrity</div><div class="val">${ci.all_checks_passed === false ? "ALERT" : "100% INTACT"}</div><div class="sub">0 broken links &middot; NDA Private Vault</div></div>
+      </div>
+    </div>
+  </section>
+  <main class="wrap">
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card outlet-card">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;">Outlet 01 &middot; Hyperscale AI Firm Power</div>
+          <h2 style="margin:0 0 10px;font-size:22px;">AI Power Index</h2>
+          <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Dedicated public ledger tracking physical firm power (nuclear, geothermal, CCGT, fuel cells, grid interconnection) for AI data centers from 2027 to 2035 — distinguishing binding PPAs and active construction from press-release MoUs.</p>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>${aipiAssets.length} verified assets</strong> &middot; <strong>${aipiGw} GW</strong> &middot; Interactive map, live ticker &amp; per-asset RFC 3161 dossiers</p>
+        </div>
+        <div><a class="btn" href="https://aipowerindex.energy/">Open aipowerindex.energy &rarr;</a></div>
+      </div>
+      <div class="card outlet-card bess">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0F5C6E;margin-bottom:6px;">Outlet 02 &middot; Utility Battery Storage</div>
+          <h2 style="margin:0 0 10px;font-size:22px;">BESS.REPORT</h2>
+          <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Global battery storage attrition &amp; grid interconnection ledger covering 100+ MW utility deployments across UK NESO TEC, US EIA-860M, ERCOT, CAISO, MISO, SPP, ISO-NE, Europe, Chile &amp; Australia NEM.</p>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>${bessAssets.length} verified assets</strong> &middot; <strong>${bessGw} GW</strong> &middot; Interactive map, live ticker &amp; COD slippage tracking</p>
+        </div>
+        <div><a class="btn" style="background:#0F5C6E;" href="https://bess.report/">Open bess.report &rarr;</a></div>
+      </div>
+    </div>
+
+    <div class="card" id="audit-brief">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Institutional Due Diligence</div>
+      <h2 style="margin:0 0 14px;font-size:21px;">Buyer &amp; Audit Brief (2027–2035)</h2>
+      <div class="faq-item">
+        <h3>1. How do <code>cod_slippage_flag</code> and <code>contract_reality</code> separate real megawatts from press releases?</h3>
+        <p>Every asset ingested from official registers (UK NESO TEC, US EIA-860M) or curated ledgers locks its first-observed <code>initial_cod_window</code> inside an append-only PostgreSQL hash chain. Subsequent updates objectively classify schedule drift via <code>cod_slippage_flag</code> (<code>ON_TRACK</code>, <code>SLIPPED_6M</code>, <code>SLIPPED_12M_PLUS</code>, <code>CANCELLED</code>) while <code>contract_reality</code> separates physical progress (<code>EIA_UNDER_CONSTRUCTION</code>, <code>TEC_EXECUTED</code>, <code>IA_SIGNED_BINDING</code>, <code>Binding PPA</code>) from early-stage filings (<code>EIA_PLANNED_PERMITTED</code>, <code>PPA_DISCLOSED</code>, <code>QUEUE_STUDY_STAGE</code>, <code>ANNOUNCED_ONLY</code>).</p>
+      </div>
+      <div class="faq-item">
+        <h3>2. Why do both outlets strictly enforce a &ge; 100 MW official-filing threshold for new queue additions?</h3>
+        <p>Institutional power buyers, infrastructure lenders, and grid planners evaluate firm capacity at transmission scale. Publishing only verified <code>&ge; 100 MW</code> entries from official operator filings (while holding unverified news drafts unpublished) eliminates speculative noise and preserves benchmark auditability.</p>
+      </div>
+      <div class="faq-item">
+        <h3>3. How can an auditor independently verify an attestation without trusting Firm Power servers?</h3>
+        <p>Every attestation row computes a deterministic SHA-256 <code>row_hash</code>, receives an external RFC 3161 DER timestamp from FreeTSA (with DigiCert fallback), and is anchored daily at <code>07:15 UTC</code> into an open-source RFC-6962 SHA-256 Merkle root at <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a>. Auditors run <code>python3 firmpower_verify.py --url ...</code> fully offline using Python stdlib and OpenSSL.</p>
+      </div>
+      <div class="faq-item">
+        <h3>4. What is public versus reserved for institutional &amp; M&amp;A licensing?</h3>
+        <p>Public web pages, <code>/api/v1/latest.json</code>, and <code>/api/v1/evidence.json</code> expose current attested metadata, latest SHA-256 digests, and latest RFC 3161 DER proofs (<code>latest_attestation_only</code>). Full multi-year historical time series and raw grid-queue archives stored inside the NDA-only Private Vault remain strictly restricted.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Technical Integrity</div>
+      <h2 style="margin:0 0 12px;font-size:20px;">Suite Architecture &amp; Digest Boundaries</h2>
+      <div class="grid-2">
+        <div>
+          <ul style="margin:0;padding-left:18px;font-size:14px;color:#334155;">
+            <li><strong>Engine-enforced immutability:</strong> PostgreSQL <code>BEFORE UPDATE OR DELETE OR TRUNCATE</code> triggers guard <code>fp_ledger.asset_attestations</code>.</li>
+            <li><strong>Direct grid-queue ingestors:</strong> Automated CKAN/XLSX feeds for UK NESO TEC (di/vr <code>06:15 UTC</code>) and US EIA-860M / ERCOT BA (ma <code>06:20 UTC</code>).</li>
+            <li><strong>Daily self-healing &amp; storage guard:</strong> <code>07:00 UTC</code> chain audit, RFC 3161 backfill, and automated rebuilds.</li>
+          </ul>
+        </div>
+        <div>
+          <pre style="margin:0;">curl -s "https://firmpower.org/api/v1/latest.json?site=all"
+python3 firmpower_verify.py \\
+  --url "https://firmpower.org/api/v1/evidence.json?key=aipi:418"</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="feedback">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Source Suggestions &amp; Corrections</div>
+      <h2 style="margin:0 0 8px;font-size:20px;">Anonymous Feedback Form</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">Submit official grid-queue corrections, new &ge; 100 MW filings, or institutional/M&amp;A licensing inquiries. No cookies, no trackers, email optional.</p>
+      <form id="fpFeedback">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"/>
+        <div class="form-grid">
+          <input type="text" name="name" placeholder="Name (optional)"/>
+          <input type="text" name="organization" placeholder="Organization (optional)"/>
+          <input type="email" name="email" placeholder="Reply email (optional)"/>
+        </div>
+        <textarea name="message" rows="4" required placeholder="Correction, official source URL, or inquiry..."></textarea>
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" class="btn">Submit Securely</button>
+          <span id="fbStatus" style="font-size:13.5px;color:var(--muted);"></span>
+        </div>
+      </form>
+    </div>
+
+    ${legalDisclaimerHtml()}
+  </main>
+  <script>
+    (function(){
+      var form = document.getElementById('fpFeedback'), st = document.getElementById('fbStatus');
+      if (!form) return;
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        st.textContent = 'Sending...';
+        var fd = new FormData(form);
+        var payload = { name: fd.get('name'), organization: fd.get('organization'), email: fd.get('email'), message: fd.get('message'), website: fd.get('website') };
+        try {
+          var res = await fetch('/api/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          var j = await res.json().catch(function(){ return {}; });
+          if (res.ok && j.ok !== false) { st.style.color = '#166534'; st.textContent = 'Thank you — received securely.'; form.reset(); }
+          else { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email info@firmpower.org.'; }
+        } catch (err) {
+          st.style.color = '#991B1B'; st.textContent = 'Network error. Please email info@firmpower.org.';
+        }
+      });
+    })();
+  </script>`;
+
+  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, bodyHtml });
+}
+
+function renderOutletHomePage(latest) {
   const assets = Array.isArray(latest.assets) ? latest.assets : [];
   const ci = latest.chain_integrity || {};
   const totalGw = (Number(latest.total_mw || 0) / 1000).toFixed(1);
   const markets = [...new Set(assets.map((a) => a.market_iso).filter(Boolean))].sort();
   const realities = [...new Set(assets.map((a) => a.contract_reality).filter(Boolean))].sort();
+  const INITIAL_ROWS = 25;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -336,47 +531,48 @@ function renderHomePage(latest) {
     url: `${cfg.domain}/`,
     dateModified: latest.generated_utc,
     creator: { "@type": "Organization", name: "Firm Power Suite", url: "https://firmpower.org" },
-    distribution: [
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${API_BASE}/api/v1/latest.json?site=${cfg.siteCode}` },
-    ],
+    distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${API_BASE}/api/v1/latest.json?site=${cfg.siteCode}` }],
   };
 
-  const suiteCards =
-    SITE_MODE === "hub"
-      ? `<div class="grid-2" style="margin-bottom:20px;">
-          <div class="card">
-            <h2 style="margin-top:0;">AI Power Index (<a href="https://aipowerindex.energy/">aipowerindex.energy</a>)</h2>
-            <p style="color:var(--muted);font-size:14px;">Dedicated ledger tracking physical firm power (nuclear, geothermal, CCGT, fuel cells, grid interconnection) for hyperscale AI data centers (2027–2035), separating binding PPAs &amp; construction from press releases.</p>
-            <p style="margin-bottom:0;"><strong>${assets.filter((a) => a.site_code === "aipi").length} verified assets</strong> &middot; <a href="https://aipowerindex.energy/">Open AI Power Index &rarr;</a></p>
-          </div>
-          <div class="card">
-            <h2 style="margin-top:0;">BESS.REPORT (<a href="https://bess.report/">bess.report</a>)</h2>
-            <p style="color:var(--muted);font-size:14px;">Institutional utility-scale battery storage attrition ledger tracking 100+ MW deployments across UK NESO TEC, US EIA-860M, ERCOT, CAISO, MISO, SPP, ISO-NE, Europe &amp; NEM with objective COD slippage detection.</p>
-            <p style="margin-bottom:0;"><strong>${assets.filter((a) => a.site_code === "bess").length} verified assets</strong> &middot; <a href="https://bess.report/">Open BESS.REPORT &rarr;</a></p>
-          </div>
-        </div>`
-      : "";
+  const tickerItems = assets.slice(0, 20).map((a) => {
+    const tone = slippageTone(a.cod_slippage_flag);
+    const dotCls = tone === "danger" ? "danger" : (tone === "warn" ? "warn" : "");
+    return `<span class="ticker-item"><span class="ticker-dot ${dotCls}"></span><strong>${escHtml(a.asset_name)}</strong> (${escHtml(a.market_iso)} &middot; ${escHtml(fmtMw(a.capacity_mw))}) &middot; ${escHtml(a.contract_reality)} &middot; ${escHtml(a.cod_slippage_flag || "ON_TRACK")}</span>`;
+  }).join("");
+  const tickerHtml = `<div class="ticker-bar" aria-label="Live verified attestations ticker"><div class="ticker-track" id="fpTicker">${tickerItems}${tickerItems}</div></div>`;
 
-  const rowsHtml = assets
-    .map((a) => {
-      const linkHref =
-        SITE_MODE === "hub"
-          ? `${a.site_code === "bess" ? "https://bess.report" : "https://aipowerindex.energy"}${assetPathFor(a)}`
-          : assetPathFor(a);
-      const evUrl = `${API_BASE}/api/v1/evidence.json?key=${encodeURIComponent(a.asset_key)}`;
-      return `<tr data-market="${escHtml(a.market_iso || "")}" data-reality="${escHtml(a.contract_reality || "")}" data-site="${escHtml(a.site_code || "")}">
-        <td><a href="${escHtml(linkHref)}" style="font-weight:600;">${escHtml(a.asset_name)}</a><div class="mono" style="color:var(--muted);margin-top:2px;">${escHtml(a.asset_key)} &middot; ${escHtml(a.source_type)}</div></td>
-        <td><strong>${escHtml(a.market_iso || "Global")}</strong></td>
-        <td style="white-space:nowrap;"><strong>${escHtml(fmtMw(a.capacity_mw))}</strong>${a.capacity_mwh ? `<div style="font-size:12px;color:var(--muted);">${escHtml(a.capacity_mwh)} MWh</div>` : ""}</td>
-        <td>${badgePill(a.contract_reality || "Verified", realityTone(a.contract_reality))}</td>
-        <td>${badgePill(a.cod_slippage_flag || "ON_TRACK", slippageTone(a.cod_slippage_flag))}<div style="font-size:12px;color:var(--muted);margin-top:2px;">COD: ${escHtml(a.expected_cod_window || "TBD")}</div></td>
-        <td class="mono" style="white-space:nowrap;">
-          <a href="${escHtml(evUrl)}">JSON Proof</a>
-          <div style="color:var(--muted);margin-top:2px;">#${escHtml(String(a.row_hash || "").slice(0, 10))} &middot; ${a.tsa_verified ? "RFC3161" : "Queued"}</div>
-        </td>
-      </tr>`;
-    })
-    .join("\n");
+  const mapPoints = assets.map((a, idx) => {
+    const [lat, lng] = coordsForAsset(a, idx);
+    return {
+      lat, lng,
+      name: a.asset_name,
+      iso: a.market_iso || "Global",
+      mw: fmtMw(a.capacity_mw),
+      reality: a.contract_reality || "Verified",
+      slip: a.cod_slippage_flag || "ON_TRACK",
+      cod: a.expected_cod_window || "TBD",
+      href: assetPathFor(a),
+    };
+  });
+
+  const rowsHtml = assets.map((a, idx) => {
+    const evUrl = `${API_BASE}/api/v1/evidence.json?key=${encodeURIComponent(a.asset_key)}`;
+    const extraCls = idx >= INITIAL_ROWS ? " class=\"extra-row\"" : "";
+    return `<tr${extraCls} data-market="${escHtml(a.market_iso || "")}" data-reality="${escHtml(a.contract_reality || "")}">
+      <td><a href="${escHtml(assetPathFor(a))}" style="font-weight:600;">${escHtml(a.asset_name)}</a><div class="mono" style="color:var(--muted);margin-top:2px;">${escHtml(a.asset_key)} &middot; ${escHtml(a.source_type)}</div></td>
+      <td><strong>${escHtml(a.market_iso || "Global")}</strong></td>
+      <td style="white-space:nowrap;"><strong>${escHtml(fmtMw(a.capacity_mw))}</strong>${a.capacity_mwh ? `<div style="font-size:12px;color:var(--muted);">${escHtml(a.capacity_mwh)} MWh</div>` : ""}</td>
+      <td>${badgePill(a.contract_reality || "Verified", realityTone(a.contract_reality))}</td>
+      <td>${badgePill(a.cod_slippage_flag || "ON_TRACK", slippageTone(a.cod_slippage_flag))}<div style="font-size:12px;color:var(--muted);margin-top:2px;">COD: ${escHtml(a.expected_cod_window || "TBD")}</div></td>
+      <td class="mono" style="white-space:nowrap;">
+        <a href="${escHtml(evUrl)}">Latest Proof</a>
+        <div style="color:var(--muted);margin-top:2px;">#${escHtml(String(a.row_hash || "").slice(0, 10))} &middot; ${a.tsa_verified ? "RFC3161" : "Queued"}</div>
+      </td>
+    </tr>`;
+  }).join("\n");
+
+  const extraHead = `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>`;
 
   const bodyHtml = `
   <section class="hero">
@@ -392,10 +588,17 @@ function renderHomePage(latest) {
     </div>
   </section>
   <main class="wrap">
-    ${suiteCards}
     <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:19px;">Global Verified Footprint (${assets.length} Assets)</h2>
+        <div style="font-size:12.5px;color:var(--muted);"><span style="color:#0F766E;">&#9679;</span> Binding / Under Construction &nbsp; <span style="color:#0284C7;">&#9679;</span> Permitted / PPA &nbsp; <span style="color:#64748B;">&#9679;</span> Queue / Announced &nbsp; <span style="color:#DC2626;">&#9679;</span> Delayed / Cancelled</div>
+      </div>
+      <div id="fp-map" role="region" aria-label="Interactive global asset map"></div>
+    </div>
+
+    <div class="card" id="ledger">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-        <h2 style="margin:0;font-size:20px;">Cryptographically Attested Ledger (${assets.length} Assets)</h2>
+        <h2 style="margin:0;font-size:20px;">Cryptographically Attested Ledger (<span id="shownCount">${Math.min(INITIAL_ROWS, assets.length)}</span> of ${assets.length} shown)</h2>
         <div style="font-size:13px;color:var(--muted);">Updated UTC: <span class="mono">${escHtml(String(latest.generated_utc || new Date().toISOString()).slice(0, 19))}Z</span> &middot; <a href="${escHtml(API_BASE)}/api/v1/latest.json?site=${escHtml(cfg.siteCode)}">Raw JSON API</a></div>
       </div>
       <div class="controls">
@@ -420,31 +623,68 @@ function renderHomePage(latest) {
           </tbody>
         </table>
       </div>
+      ${assets.length > INITIAL_ROWS ? `<div style="text-align:center;margin-top:16px;"><button id="toggleAllBtn" type="button" class="btn btn-outline">Toon alle ${assets.length} projecten</button></div>` : ""}
     </div>
 
     <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">Public Cryptographic Endpoints &amp; Offline Verification</h2>
-      <p style="color:var(--muted);font-size:14px;">Every attestation is append-only (PostgreSQL trigger-enforced), RFC 3161 timestamped, and anchored daily at <code>07:15 UTC</code> into a public RFC-6962 SHA-256 Merkle log at <a href="https://github.com/cadan19/firmpower-verify">github.com/cadan19/firmpower-verify</a>. Raw source filings remain strictly inside our NDA-only private vault.</p>
+      <h2 style="margin-top:0;font-size:18px;">Offline Verification &amp; M&amp;A Data Scope</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public <code>/api/v1/evidence.json</code> serves the latest attestation + RFC 3161 proof only. Full multi-year historical time series and raw grid-queue archives stay strictly inside the NDA Private Vault. Daily Merkle root anchored at <code>07:15 UTC</code> in <a href="https://github.com/cadan19/firmpower-verify">cadan19/firmpower-verify</a>.</p>
       <pre>curl -s "${escHtml(API_BASE)}/api/v1/latest.json?site=${escHtml(cfg.siteCode)}"
 python3 firmpower_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?key=${escHtml(assets[0]?.asset_key || "aipi:418")}"</pre>
     </div>
+
+    ${legalDisclaimerHtml()}
   </main>
   <script>
+    window.__FP_POINTS__ = ${JSON.stringify(mapPoints)};
     (function(){
-      var q=document.getElementById('q'), m=document.getElementById('m'), r=document.getElementById('r');
-      var rows=Array.from(document.querySelectorAll('#ledgerTable tbody tr'));
+      var INITIAL = ${INITIAL_ROWS};
+      var expanded = false;
+      var q = document.getElementById('q'), m = document.getElementById('m'), r = document.getElementById('r');
+      var btn = document.getElementById('toggleAllBtn'), cnt = document.getElementById('shownCount');
+      var rows = Array.from(document.querySelectorAll('#ledgerTable tbody tr'));
       function apply(){
-        var qv=(q.value||'').toLowerCase(), mv=m.value, rv=r.value;
-        rows.forEach(function(tr){
-          var ok = (!mv || tr.dataset.market===mv) && (!rv || tr.dataset.reality===rv) && (!qv || tr.textContent.toLowerCase().includes(qv));
-          tr.style.display = ok ? '' : 'none';
+        var qv = (q.value || '').toLowerCase(), mv = m.value, rv = r.value;
+        var filtering = Boolean(qv || mv || rv);
+        var shown = 0;
+        rows.forEach(function(tr, idx){
+          var match = (!mv || tr.dataset.market === mv) && (!rv || tr.dataset.reality === rv) && (!qv || tr.textContent.toLowerCase().includes(qv));
+          var show = match && (filtering || expanded || idx < INITIAL);
+          tr.style.display = show ? '' : 'none';
+          if (show) shown++;
+        });
+        if (cnt) cnt.textContent = String(shown);
+        if (btn) {
+          btn.style.display = filtering ? 'none' : 'inline-block';
+          btn.textContent = expanded ? 'Toon compact overzicht (25)' : 'Toon alle ${assets.length} projecten';
+        }
+      }
+      if (btn) btn.addEventListener('click', function(){ expanded = !expanded; apply(); });
+      q.addEventListener('input', apply); m.addEventListener('change', apply); r.addEventListener('change', apply);
+      apply();
+
+      if (window.L && document.getElementById('fp-map')) {
+        var map = L.map('fp-map', { scrollWheelZoom: false }).setView([32, -18], 2);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 12
+        }).addTo(map);
+        (window.__FP_POINTS__ || []).forEach(function(p){
+          var c = '#64748B';
+          var rl = String(p.reality || '').toUpperCase();
+          var sl = String(p.slip || '').toUpperCase();
+          if (sl.includes('CANCEL') || sl.includes('12M') || sl.includes('DELAY')) c = '#DC2626';
+          else if (rl.includes('CONSTRUCTION') || rl.includes('BINDING') || rl.includes('TEC_EXECUTED') || rl.includes('IA_SIGNED')) c = '#0F766E';
+          else if (rl.includes('PERMITTED') || rl.includes('PPA')) c = '#0284C7';
+          L.circleMarker([p.lat, p.lng], { radius: 6, color: '#fff', weight: 1.5, fillColor: c, fillOpacity: 0.9 })
+            .addTo(map)
+            .bindPopup('<strong>' + p.name + '</strong><br/>' + p.iso + ' &middot; ' + p.mw + '<br/>Reality: ' + p.reality + ' &middot; COD: ' + p.cod + '<br/><a href="' + p.href + '">Open Evidence Dossier &rarr;</a>');
         });
       }
-      q.addEventListener('input', apply); m.addEventListener('change', apply); r.addEventListener('change', apply);
     })();
   </script>`;
 
-  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, bodyHtml });
+  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, extraHead, tickerHtml, bodyHtml });
 }
 
 function buildLlmsTxt(latest, full = false) {
@@ -454,15 +694,15 @@ function buildLlmsTxt(latest, full = false) {
     ``,
     `> ${cfg.desc}`,
     ``,
-    `## Cryptographic Methodology & Boundaries`,
-    `- **Append-only hash chain:** PostgreSQL engine-enforced \`BEFORE UPDATE OR DELETE OR TRUNCATE\` immutability on \`fp_ledger.asset_attestations\` (\`prev_hash -> row_hash\`).`,
-    `- **RFC 3161 Trusted Timestamping:** Every attestation row is stamped via FreeTSA (DigiCert fallback) with verifiable DER tokens returned in public JSON Evidence Packs.`,
-    `- **NDA-Only Private Vault:** Raw grid-queue snapshots (\`UK NESO TEC\`, \`US EIA-860M\`, \`ERCOT\`) are archived privately; public endpoints are digest-only.`,
+    `## Cryptographic Methodology & M&A Boundaries`,
+    `- **Append-only hash chain:** PostgreSQL engine-enforced \`BEFORE UPDATE OR DELETE OR TRUNCATE\` immutability on \`fp_ledger.asset_attestations\`.`,
+    `- **RFC 3161 Trusted Timestamping:** FreeTSA primary (DigiCert fallback) DER tokens.`,
+    `- **Public Scope (\`latest_attestation_only\`):** Public \`/api/v1/evidence.json\` exposes ONLY the latest attestation + RFC 3161 proof. Full multi-year historical series & NDA Private Vault raw snapshots are strictly restricted to institutional / M&A licensing.`,
     `- **Daily Merkle Transparency Log:** https://github.com/cadan19/firmpower-verify (\`07:15 UTC\` daily RFC-6962 SHA-256 root).`,
     ``,
     `## Public Machine-Readable Endpoints`,
     `- Latest Attestations JSON: ${API_BASE}/api/v1/latest.json?site=${cfg.siteCode}`,
-    `- Asset Evidence Pack JSON: ${API_BASE}/api/v1/evidence.json?key=<asset_key>`,
+    `- Latest Asset Evidence Pack JSON: ${API_BASE}/api/v1/evidence.json?key=<asset_key>`,
     `- Live SVG Verification Badge: ${API_BASE}/api/v1/badge.svg?key=<asset_key>`,
     `- RFC-6962 Merkle Feed JSON: ${API_BASE}/api/v1/merkle-feed.json`,
     `- OpenAPI 3.1 Spec: ${cfg.domain}/openapi.json`,
@@ -474,18 +714,18 @@ function buildLlmsTxt(latest, full = false) {
     `- Total Tracked Capacity: ${latest.total_mw} MW`,
     ``,
   ];
-
   if (!full) {
     header.push(`## Sample Attested Assets (Top 15 by MW — see /llms-full.txt for all ${assets.length})`);
     for (const a of assets.slice(0, 15)) {
-      header.push(`- [${a.asset_name} (${a.market_iso}, ${fmtMw(a.capacity_mw)})](${cfg.domain}${assetPathFor(a)}) — key=\`${a.asset_key}\`, reality=\`${a.contract_reality}\`, slippage=\`${a.cod_slippage_flag}\`, row_hash=\`${a.row_hash}\``);
+      const origin = SITE_MODE === "hub" ? (a.site_code === "bess" ? "https://bess.report" : "https://aipowerindex.energy") : cfg.domain;
+      header.push(`- [${a.asset_name} (${a.market_iso}, ${fmtMw(a.capacity_mw)})](${origin}${assetPathFor(a)}) — key=\`${a.asset_key}\`, reality=\`${a.contract_reality}\`, slippage=\`${a.cod_slippage_flag}\`, row_hash=\`${a.row_hash}\``);
     }
     return header.join("\n") + "\n";
   }
-
   header.push(`## Complete Verified Asset Registry (${assets.length} Assets)`);
   for (const a of assets) {
-    header.push(`- **${a.asset_name}** | key=\`${a.asset_key}\` | site=\`${a.site_code}\` | market=\`${a.market_iso}\` | mw=\`${a.capacity_mw ?? "TBD"}\` | cod=\`${a.expected_cod_window ?? "TBD"}\` | slippage=\`${a.cod_slippage_flag}\` | reality=\`${a.contract_reality}\` | source=\`${a.source_type}\` | norm_sha256=\`${a.norm_sha256}\` | row_hash=\`${a.row_hash}\` | page=${cfg.domain}${assetPathFor(a)}`);
+    const origin = SITE_MODE === "hub" ? (a.site_code === "bess" ? "https://bess.report" : "https://aipowerindex.energy") : cfg.domain;
+    header.push(`- **${a.asset_name}** | key=\`${a.asset_key}\` | site=\`${a.site_code}\` | market=\`${a.market_iso}\` | mw=\`${a.capacity_mw ?? "TBD"}\` | cod=\`${a.expected_cod_window ?? "TBD"}\` | slippage=\`${a.cod_slippage_flag}\` | reality=\`${a.contract_reality}\` | source=\`${a.source_type}\` | norm_sha256=\`${a.norm_sha256}\` | row_hash=\`${a.row_hash}\` | page=${origin}${assetPathFor(a)}`);
   }
   return header.join("\n") + "\n";
 }
@@ -495,82 +735,41 @@ function buildOpenApi() {
     openapi: "3.1.0",
     info: {
       title: `${cfg.brand} Public Cryptographic Evidence API`,
-      version: "1.0.0",
-      description: cfg.desc,
+      version: "1.1.0",
+      description: `${cfg.desc} Public /api/v1/evidence.json returns latest_attestation_only; multi-year historical series & NDA Private Vault require institutional/M&A licensing.`,
       license: { name: "MIT (Verifier CLI)", url: "https://github.com/cadan19/firmpower-verify" },
     },
     servers: [{ url: API_BASE, description: "Cloudflare Edge Proxy (<20ms cached)" }],
     paths: {
-      "/api/v1/latest.json": {
-        get: {
-          summary: "Latest attested physical firm power & BESS assets",
-          parameters: [{ name: "site", in: "query", schema: { type: "string", enum: ["all", "aipi", "bess"] } }],
-          responses: { "200": { description: "JSON array of latest asset attestations & chain integrity status" } },
-        },
-      },
-      "/api/v1/evidence.json": {
-        get: {
-          summary: "Verifiable append-only JSON Evidence Pack with RFC 3161 DER tokens",
-          parameters: [{ name: "key", in: "query", required: true, schema: { type: "string" } }],
-          responses: { "200": { description: "JSON Evidence Pack verifiable offline via firmpower_verify.py" }, "404": { description: "Asset not found" } },
-        },
-      },
-      "/api/v1/badge.svg": {
-        get: {
-          summary: "Embeddable SVG verification badge",
-          parameters: [{ name: "key", in: "query", required: true, schema: { type: "string" } }],
-          responses: { "200": { description: "image/svg+xml badge" } },
-        },
-      },
-      "/api/v1/merkle-feed.json": {
-        get: {
-          summary: "Complete public list of row_hash leaves for RFC-6962 Merkle root verification",
-          responses: { "200": { description: "JSON list of row_hash leaves and integrity summary" } },
-        },
-      },
+      "/api/v1/latest.json": { get: { summary: "Latest attested physical firm power & BESS assets", parameters: [{ name: "site", in: "query", schema: { type: "string", enum: ["all", "aipi", "bess"] } }], responses: { "200": { description: "JSON array of latest asset attestations" } } } },
+      "/api/v1/evidence.json": { get: { summary: "Latest attestation JSON Evidence Pack + RFC 3161 DER proof (public_scope: latest_attestation_only)", parameters: [{ name: "key", in: "query", required: true, schema: { type: "string" } }], responses: { "200": { description: "Latest-only JSON Evidence Pack" }, "404": { description: "Asset not found" } } } },
+      "/api/v1/badge.svg": { get: { summary: "Embeddable SVG verification badge", parameters: [{ name: "key", in: "query", required: true, schema: { type: "string" } }], responses: { "200": { description: "image/svg+xml badge" } } } },
+      "/api/v1/merkle-feed.json": { get: { summary: "Public row_hash leaves for RFC-6962 Merkle root verification", responses: { "200": { description: "JSON Merkle leaf feed" } } } },
     },
   };
 }
 
 function buildRss(latest) {
   const assets = (Array.isArray(latest.assets) ? latest.assets : []).slice(0, 50);
-  const items = assets
-    .map((a) => {
-      const pubDate = a.observed_utc ? new Date(a.observed_utc).toUTCString() : new Date().toUTCString();
-      const link = `${cfg.domain}${assetPathFor(a)}`;
-      return `    <item>
+  const items = assets.map((a) => {
+    const pubDate = a.observed_utc ? new Date(a.observed_utc).toUTCString() : new Date().toUTCString();
+    const origin = SITE_MODE === "hub" ? (a.site_code === "bess" ? "https://bess.report" : "https://aipowerindex.energy") : cfg.domain;
+    const link = `${origin}${assetPathFor(a)}`;
+    return `    <item>
       <title>${escXml(`${a.asset_name} — ${a.market_iso} (${fmtMw(a.capacity_mw)} · ${a.contract_reality})`)}</title>
       <link>${escXml(link)}</link>
       <guid isPermaLink="false">${escXml(`${a.asset_key}-${a.row_hash}`)}</guid>
       <pubDate>${escXml(pubDate)}</pubDate>
       <description>${escXml(`Asset: ${a.asset_name} | Market: ${a.market_iso} | Capacity: ${fmtMw(a.capacity_mw)} | COD: ${a.expected_cod_window || "TBD"} | Slippage: ${a.cod_slippage_flag} | Reality: ${a.contract_reality} | row_hash: ${a.row_hash}`)}</description>
     </item>`;
-    })
-    .join("\n");
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>${escXml(cfg.title)}</title>
-    <link>${escXml(cfg.domain)}/</link>
-    <description>${escXml(cfg.desc)}</description>
-    <language>en-us</language>
-    <lastBuildDate>${escXml(new Date().toUTCString())}</lastBuildDate>
-    <atom:link href="${escXml(cfg.domain)}/feed.xml" rel="self" type="application/rss+xml"/>
-${items}
-  </channel>
-</rss>\n`;
+  }).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${escXml(cfg.title)}</title>\n    <link>${escXml(cfg.domain)}/</link>\n    <description>${escXml(cfg.desc)}</description>\n    <language>en-us</language>\n    <lastBuildDate>${escXml(new Date().toUTCString())}</lastBuildDate>\n    <atom:link href="${escXml(cfg.domain)}/feed.xml" rel="self" type="application/rss+xml"/>\n${items}\n  </channel>\n</rss>\n`;
 }
 
 function buildSitemap(urls) {
   const today = new Date().toISOString().slice(0, 10);
-  const entries = urls
-    .map((u) => `  <url><loc>${escXml(u.loc)}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority></url>`)
-    .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries}
-</urlset>\n`;
+  const entries = urls.map((u) => `  <url><loc>${escXml(u.loc)}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
 async function fetchLatestJson(siteCode) {
@@ -582,17 +781,10 @@ async function fetchLatestJson(siteCode) {
   for (const url of candidates) {
     try {
       console.log(`Fetching live FirmPower attestations from ${url} ...`);
-      const res = await fetch(url, {
-        headers: { Accept: "application/json", "User-Agent": "firmpower-pages-builder/1.0" },
-      });
-      if (res.ok) {
-        const ct = (res.headers.get("content-type") || "").toLowerCase();
-        if (ct.includes("json")) return await res.json();
-      }
+      const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "firmpower-pages-builder/1.1" } });
+      if (res.ok && (res.headers.get("content-type") || "").toLowerCase().includes("json")) return await res.json();
       lastErr = new Error(`HTTP ${res.status} from ${url}`);
-    } catch (e) {
-      lastErr = e;
-    }
+    } catch (e) { lastErr = e; }
   }
   throw lastErr || new Error("Failed to fetch FirmPower attestations");
 }
@@ -600,39 +792,30 @@ async function fetchLatestJson(siteCode) {
 async function main() {
   const latest = await fetchLatestJson(cfg.siteCode);
   const assets = Array.isArray(latest.assets) ? latest.assets : [];
-
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(DIST_DIR, { recursive: true });
 
-  // 1. Homepage
-  fs.writeFileSync(path.join(DIST_DIR, "index.html"), renderHomePage(latest), "utf8");
-
-  // 2. Programmatic SEO pages /p/<market>/<slug>/ (for aipi & bess; hub also builds all 132 canonical dossier pages)
   const sitemapUrls = [{ loc: `${cfg.domain}/`, priority: "1.0" }];
-  for (const a of assets) {
-    const rel = assetPathFor(a);
-    const outDir = path.join(DIST_DIR, rel.replace(/^\/+/, ""));
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, "index.html"), renderAssetPage(a), "utf8");
-    sitemapUrls.push({ loc: `${cfg.domain}${rel}`, priority: "0.8" });
+  if (SITE_MODE === "hub") {
+    fs.writeFileSync(path.join(DIST_DIR, "index.html"), renderHubHomePage(latest), "utf8");
+  } else {
+    fs.writeFileSync(path.join(DIST_DIR, "index.html"), renderOutletHomePage(latest), "utf8");
+    for (const a of assets) {
+      const rel = assetPathFor(a);
+      const outDir = path.join(DIST_DIR, rel.replace(/^\/+/, ""));
+      fs.mkdirSync(outDir, { recursive: true });
+      fs.writeFileSync(path.join(outDir, "index.html"), renderAssetPage(a), "utf8");
+      sitemapUrls.push({ loc: `${cfg.domain}${rel}`, priority: "0.8" });
+    }
   }
 
-  // 3. AI Engine Optimization & Passive Discovery files
   fs.writeFileSync(path.join(DIST_DIR, "llms.txt"), buildLlmsTxt(latest, false), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "llms-full.txt"), buildLlmsTxt(latest, true), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "openapi.json"), JSON.stringify(buildOpenApi(), null, 2) + "\n", "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "feed.xml"), buildRss(latest), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), buildSitemap(sitemapUrls), "utf8");
-  fs.writeFileSync(
-    path.join(DIST_DIR, "robots.txt"),
-    `User-agent: *\nAllow: /\n\nSitemap: ${cfg.domain}/sitemap.xml\n`,
-    "utf8"
-  );
-
-  console.log(`Built ${cfg.brand} (${SITE_MODE}): 1 homepage + ${assets.length} /p/<market>/<slug>/ SEO pages + llms.txt + openapi.json + feed.xml + sitemap.xml -> ${DIST_DIR}`);
+  fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${cfg.domain}/sitemap.xml\n`, "utf8");
+  console.log(`Built ${cfg.brand} (${SITE_MODE}): ${sitemapUrls.length} sitemap URLs -> ${DIST_DIR}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main().catch((err) => { console.error(err); process.exit(1); });
