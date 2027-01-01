@@ -487,6 +487,7 @@ function renderAssetPage(asset) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
+    license: "https://creativecommons.org/licenses/by/4.0/",
     name: `${asset.asset_name} — Firm Power Cryptographic Attestation`,
     description: desc,
     url: `${cfg.domain}${pagePath}`,
@@ -671,6 +672,7 @@ function renderOutletHomePage(latest) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
+    license: "https://creativecommons.org/licenses/by/4.0/",
     name: cfg.title,
     description: cfg.desc,
     url: `${cfg.domain}/`,
