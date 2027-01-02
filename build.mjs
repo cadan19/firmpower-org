@@ -9,9 +9,9 @@ const SITE_CFG = {
     siteCode: "all",
     domain: "https://firmpower.org",
     brand: "Firm Power",
-    tagline: "The Global Benchmark Suite for Verified Physical Firm Power & Utility BESS",
-    title: "Firm Power | Global Benchmark Suite for Physical AI Power & Utility BESS",
-    desc: "Independent institutional suite coordinating aipowerindex.energy and bess.report — separating physical energization, utility-scale BESS duration, grid bottlenecks, and cryptographically stamped SHA-256 / RFC 3161 milestone audits from press-release announcements.",
+    tagline: "The Global Benchmark Suite for AI Power Infrastructure, Utility BESS & Grid Queues",
+    title: "Firm Power | AI Power Infrastructure, Utility BESS, Grid Queues & Audit Briefs",
+    desc: "Independent institutional suite coordinating aipowerindex.energy, bess.report, and gridqueue.org — separating verified physical energization, utility-scale BESS duration, and Tier-1 grid interconnection capacity from raw queue hype with SHA-256 / RFC 3161 attestations and Due Diligence & Audit Briefs.",
     accent: "#0F5C6E",
     accentDark: "#0A4351",
     bg: "#F4F7FA",
@@ -19,7 +19,8 @@ const SITE_CFG = {
       { label: "Suite Hub", href: "/" },
       { label: "AI Power Index", href: "https://aipowerindex.energy/" },
       { label: "BESS Report", href: "https://bess.report/" },
-      { label: "Audit Brief", href: "#audit-brief" },
+      { label: "Grid Queue", href: "https://gridqueue.org/" },
+      { label: "Audit Briefs", href: "#briefs" },
       { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
     ],
@@ -38,6 +39,7 @@ const SITE_CFG = {
       { label: "Map & Ledger", href: "#ledger" },
       { label: "FirmPower Hub", href: "https://firmpower.org/" },
       { label: "BESS Report", href: "https://bess.report/" },
+      { label: "Grid Queue", href: "https://gridqueue.org/" },
       { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "RSS Feed", href: "/feed.xml" },
       { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
@@ -57,6 +59,7 @@ const SITE_CFG = {
       { label: "Map & Ledger", href: "#ledger" },
       { label: "FirmPower Hub", href: "https://firmpower.org/" },
       { label: "AI Power Index", href: "https://aipowerindex.energy/" },
+      { label: "Grid Queue", href: "https://gridqueue.org/" },
       { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "RSS Feed", href: "/feed.xml" },
       { label: "Verify Offline", href: "https://github.com/cadan19/firmpower-verify" },
@@ -244,6 +247,7 @@ main{padding:28px 0 56px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .outlet-card{border-top:4px solid var(--accent);display:flex;flex-direction:column;justify-content:space-between}
 .outlet-card.bess{border-top-color:#0F5C6E}
+.outlet-card.grid{border-top-color:#10B981}
 .btn{display:inline-block;background:var(--accent);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer}
 .btn:hover{background:var(--accent-dark);text-decoration:none}
 .btn-outline{background:#fff;color:var(--accent);border:1px solid var(--accent)}
@@ -259,6 +263,7 @@ tr:hover td{background:#F8FAFC}
 tr.extra-row{display:none}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
 .faq-item{border-top:1px solid var(--border);padding:14px 0}.faq-item:first-child{border-top:none;padding-top:0}
 .faq-item h3{margin:0 0 6px;font-size:15.5px;color:var(--navy)}
 .faq-item p{margin:0;color:#334155;font-size:14px}
@@ -421,7 +426,7 @@ function legalDisclaimerHtml() {
   return `
     <div class="legal-box" id="legal">
       <h2>Legal Notice, Methodological Scope &amp; GDPR Zero-Tracking Declaration</h2>
-      <p style="margin:0 0 8px;"><strong>Informational &amp; Digest-Only Boundary:</strong> Firm Power Suite (<code>firmpower.org</code>, <code>aipowerindex.energy</code>, <code>bess.report</code>) publishes factual, timestamped attestations derived from official public grid-interconnection registers and public corporate/regulatory filings. Content does <em>not</em> constitute investment, financial, legal, engineering, or regulatory compliance advice.</p>
+      <p style="margin:0 0 8px;"><strong>Informational &amp; Digest-Only Boundary:</strong> Firm Power Suite (<code>firmpower.org</code>, <code>aipowerindex.energy</code>, <code>bess.report</code>, <code>gridqueue.org</code>) publishes factual, timestamped attestations derived from official public grid-interconnection registers and public corporate/regulatory filings. Content does <em>not</em> constitute investment, financial, legal, engineering, or regulatory compliance advice.</p>
       <p style="margin:0 0 8px;"><strong>M&amp;A Data Scope &amp; Private Vault:</strong> Public <code>/api/v1/evidence.json</code> endpoints expose the <em>most recent attestation + RFC 3161 DER proof</em> only (<code>public_scope: latest_attestation_only</code>). Full multi-year append-only hash-chain time series and raw NDA-only Private Vault archives are strictly confidential and reserved for institutional/M&amp;A licensing.</p>
       <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> Interactive asset maps on outlet pages load static <strong>Esri World Dark Gray</strong> basemap tiles (<code>server.arcgisonline.com</code>) with an automatic <strong>OpenStreetMap</strong> (<code>tile.openstreetmap.org</code>) fallback purely for static geographic display. This website sets <strong>no cookies</strong>, loads <strong>no third-party advertising or analytics trackers</strong>, and performs zero cross-site profiling. Optional inquiry or NDA submissions are processed solely to respond to the request (commercial, auditor, M&amp;A &amp; GDPR / AVG contact: <a href="mailto:info@firmpower.org">info@firmpower.org</a>).</p>
     </div>`;
@@ -434,6 +439,7 @@ function renderShell({ title, description, canonicalPath, jsonLd, extraHead = ""
     renderAnchor(SITE_MODE === "hub" ? "/" : "https://firmpower.org/", "firmpower.org"),
     renderAnchor(SITE_MODE === "aipi" ? "/" : "https://aipowerindex.energy/", "aipowerindex.energy"),
     renderAnchor(SITE_MODE === "bess" ? "/" : "https://bess.report/", "bess.report"),
+    renderAnchor("https://gridqueue.org/", "gridqueue.org"),
   ].join(" &middot; ");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -444,9 +450,13 @@ function renderShell({ title, description, canonicalPath, jsonLd, extraHead = ""
   <meta name="description" content="${escHtml(description)}"/>
   <link rel="canonical" href="${escHtml(canonicalUrl)}"/>
   <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="${escHtml(cfg.brand)}"/>
   <meta property="og:title" content="${escHtml(title)}"/>
   <meta property="og:description" content="${escHtml(description)}"/>
   <meta property="og:url" content="${escHtml(canonicalUrl)}"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="${escHtml(title)}"/>
+  <meta name="twitter:description" content="${escHtml(description)}"/>
   <link rel="alternate" type="application/rss+xml" title="${escHtml(cfg.brand)} Attestations RSS" href="${escHtml(cfg.domain)}/feed.xml"/>
   ${extraHead}
   <style>${sharedCss()}</style>
@@ -573,6 +583,17 @@ function renderHubHomePage(latest) {
     name: cfg.title,
     description: cfg.desc,
     url: `${cfg.domain}/`,
+    about: [
+      "AI Power Infrastructure",
+      "Utility-Scale Battery Energy Storage Systems (BESS)",
+      "Global Grid Interconnection Queues",
+      "Due Diligence & Audit Briefs",
+    ],
+    hasPart: [
+      { "@type": "WebSite", name: "AI Power Index", url: "https://aipowerindex.energy/" },
+      { "@type": "WebSite", name: "BESS.REPORT", url: "https://bess.report/" },
+      { "@type": "WebSite", name: "gridqueue.org", url: "https://gridqueue.org/" },
+    ],
     publisher: { "@type": "Organization", name: "Firm Power Suite", url: "https://firmpower.org", email: "info@firmpower.org" },
   };
 
@@ -591,7 +612,7 @@ function renderHubHomePage(latest) {
     </div>
   </section>
   <main class="wrap">
-    <div class="grid-2" style="margin-bottom:24px;">
+    <div class="grid-3" style="margin-bottom:24px;">
       <div class="card outlet-card">
         <div>
           <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;">Outlet 01 &middot; Hyperscale AI Firm Power</div>
@@ -610,7 +631,40 @@ function renderHubHomePage(latest) {
         </div>
         <div>${renderAnchor("https://bess.report/", "Open bess.report &rarr;", 'class="btn" style="background:#0F5C6E;"')}</div>
       </div>
+      <div class="card outlet-card grid">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#047857;margin-bottom:6px;">Outlet 03 &middot; Global Grid Queues</div>
+          <h2 style="margin:0 0 10px;font-size:22px;">gridqueue.org</h2>
+          <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Global Interconnection Queue Ledger — tracks 8,210+ active generation &amp; BESS projects across 11 ISO/TSO regions on 5 continents, separating raw queue hype (2,169 GW) from Tier-1 committed physical capacity (500 GW) with RFC 3161 timestamped feeds.</p>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>8,210+ active projects</strong> &middot; <strong>11 regions / 5 continents</strong> &middot; 2,169 GW raw vs. 500 GW Tier-1</p>
+        </div>
+        <div>${renderAnchor("https://gridqueue.org/", "Open gridqueue.org &rarr;", 'class="btn" style="background:#059669;"')}</div>
+      </div>
     </div>
+
+    <section class="card" id="briefs" aria-label="Due Diligence and Audit Briefs">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Unified Advisory &amp; Verification &middot; Async Delivery</div>
+      <h2 style="margin:0 0 10px;font-size:21px;">Due Diligence &amp; Audit Briefs</h2>
+      <p style="color:#334155;font-size:14.5px;margin:0 0 16px;">Standalone, asynchronously delivered briefs uniting all three pillars of the Firm Power Suite — <strong>Global Interconnection Queues</strong> (${renderAnchor("https://gridqueue.org/", "gridqueue.org")}), <strong>Utility BESS</strong> (${renderAnchor("https://bess.report/", "bess.report")}), and <strong>AI Power Infrastructure</strong> (${renderAnchor("https://aipowerindex.energy/", "aipowerindex.energy")}) — built for infrastructure lenders, M&amp;A teams, developers, and institutional energy buyers.</p>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#F8FAFC;">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;">Physical Milestone Verification</div>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Independent cross-checks of signed interconnection agreements, EIA/NESO/CTUIL filings, construction status, and binding PPAs versus early-stage announcements.</p>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#F8FAFC;">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;">Queue Attrition &amp; Reality Ratios</div>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Regional raw-vs-Tier-1 queue audits, project-level CSV extracts, and historical withdrawal baselines across 11 ISO/TSO markets on 5 continents.</p>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#F8FAFC;">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;">COD Timelines &amp; Slippage</div>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Hash-chained <code>initial_cod_window</code> drift tracking, RFC 3161 proof packages, and realistic energization timelines for 2027–2035 planning.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <a href="#inquiry" class="btn">Request a Brief (Async) &rarr;</a>
+        <span style="font-size:13px;color:var(--muted);">Delivered asynchronously as structured brief + verified CSV/JSON extracts &middot; No calls required.</span>
+      </div>
+    </section>
 
     <div class="card" id="audit-brief">
       <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Institutional Due Diligence</div>
