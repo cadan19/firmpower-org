@@ -10,8 +10,8 @@ const SITE_CFG = {
     domain: "https://firmpower.org",
     brand: "Firm Power",
     tagline: "The Global Benchmark Suite for AI Power Infrastructure, Utility BESS & Grid Queues",
-    title: "Firm Power | AI Power Infrastructure, Utility BESS, Grid Queues & Audit Briefs",
-    desc: "Independent institutional suite coordinating aipowerindex.energy, bess.report, and gridqueue.org — separating verified physical energization, utility-scale BESS duration, and Tier-1 grid interconnection capacity from raw queue hype with SHA-256 / RFC 3161 attestations and Due Diligence & Audit Briefs.",
+    title: "Firm Power | AI Power, Utility BESS & Grid Queues — SHA-256 & RFC 3161 Attested",
+    desc: "Independent institutional suite coordinating aipowerindex.energy, bess.report, and gridqueue.org — SHA-256 & RFC 3161 cryptographically attested ledgers separating physical energization, utility-scale BESS duration, and Tier-1 grid interconnection capacity from raw queue hype, plus Due Diligence & Audit Briefs.",
     accent: "#0F5C6E",
     accentDark: "#0A4351",
     bg: "#F4F7FA",
@@ -642,6 +642,26 @@ function renderHubHomePage(latest) {
       </div>
     </div>
 
+    <section class="card" id="audit-trail" aria-label="Cryptographic Audit Trail">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Trust &amp; Verification Architecture &middot; All 3 Pillars</div>
+      <h2 style="margin:0 0 10px;font-size:21px;">Cryptographic Audit Trail (SHA-256 + RFC 3161)</h2>
+      <p style="color:#334155;font-size:14.5px;margin:0 0 16px;">Every ledger in the Firm Power Suite — ${renderAnchor("https://aipowerindex.energy/", "aipowerindex.energy")}, ${renderAnchor("https://bess.report/", "bess.report")}, and ${renderAnchor("https://gridqueue.org/", "gridqueue.org")} — runs on the same offline-verifiable chain of custody built for investment committees, due diligence, and regulatory or legal audits.</p>
+      <div class="grid-3">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#F8FAFC;">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;">1. Official-Source Ingestion</div>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Automated ingestion directly from official ISO/TSO interconnection queues and government registers (UK NESO, US EIA-860M, ERCOT, CAISO, MISO, SPP, CTUIL, AEMO, CEN).</p>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#F8FAFC;">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;">2. Deterministic SHA-256 Hashing</div>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Every snapshot and detected change (diff) is canonically serialized and hashed with SHA-256 inside an append-only audit trail. Altering a single value invalidates the fingerprint.</p>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#F8FAFC;">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;">3. Independent RFC 3161 Timestamps (.tsr)</div>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Snapshots are stamped by independent RFC 3161 Time Stamping Authorities (FreeTSA / DigiCert), enabling zero-trust offline verification with OpenSSL and ${renderAnchor("https://github.com/cadan19/firmpower-verify", "firmpower-verify")}.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="card" id="briefs" aria-label="Due Diligence and Audit Briefs">
       <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Unified Advisory &amp; Verification &middot; Async Delivery</div>
       <h2 style="margin:0 0 10px;font-size:21px;">Due Diligence &amp; Audit Briefs</h2>
@@ -662,7 +682,7 @@ function renderHubHomePage(latest) {
       </div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
         <a href="#inquiry" class="btn">Request a Brief (Async) &rarr;</a>
-        <span style="font-size:13px;color:var(--muted);">Delivered asynchronously as structured brief + verified CSV/JSON extracts &middot; No calls required.</span>
+        <span style="font-size:13px;color:var(--muted);">Every delivered brief and CSV extract includes its corresponding <strong>SHA-256 hash</strong> and <strong>RFC 3161 timestamp reference</strong> &middot; No calls required.</span>
       </div>
     </section>
 
